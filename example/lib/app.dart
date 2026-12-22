@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart' as fm show Theme;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:trama_ui/trama_ui.dart' hide Theme, ThemeData;
+import 'package:trama_ui/trama_ui.dart';
 
 import 'shell/showcase_shell.dart';
 import 'state/locale_controller.dart';
@@ -28,19 +28,26 @@ class App extends ConsumerWidget {
         ...GlobalMaterialLocalizations.delegates,
       ],
       theme: ThemeData(
-        brightness: Brightness.light,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: EditorialPapelTheme.tinta,
+          brightness: Brightness.light,
+        ),
         useMaterial3: true,
       ),
       darkTheme: ThemeData(
-        brightness: Brightness.dark,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: EditorialPapelTheme.tinta,
+          brightness: Brightness.dark,
+        ),
         useMaterial3: true,
       ),
       themeMode: themeMode,
       themeAnimationDuration: AppMotion.base,
       builder: (context, child) {
         final isDark = Theme.of(context).brightness == Brightness.dark;
-        final trTheme =
-            isDark ? EditorialPapelTheme.dark : EditorialPapelTheme.light;
+        final trTheme = isDark
+            ? EditorialPapelTheme.dark
+            : EditorialPapelTheme.light;
         return fm.Theme(
           data: trTheme,
           child: MaterialUiCompatibilityBridge(child: child!),
