@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:schema_sdui/schema_sdui.dart';
+import 'package:trama_ui/trama_ui.dart';
 
 import '../support/cancelable_delay.dart';
 import '../test_repository.dart';
+import '../widgets/editorial/editorial_media_frame.dart';
 
 /// Componente de Action Card
 /// Um card com imagem, título e botões de ação.
@@ -52,60 +54,60 @@ class ActionCardComponent extends ComponentDefinition {
     final p = data is Map<String, dynamic> ? data : <String, dynamic>{};
     final bus = SchemaActionScope.of(context);
 
-    return Card(
+    final ds = TrTheme.of(context);
+    final bannerHeight = (p['height'] as num?)?.toDouble() ?? 140;
+    final titleColor = p['titleColor'] != null
+        ? Color(
+            int.parse(
+              p['titleColor'].toString().replaceAll('#', '0xFF'),
+            ),
+          )
+        : ds.colors.onSurface;
+
+    return Material(
+      color: ds.colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: ds.borderRadius.lg,
+        side: BorderSide(color: ds.colors.outlineVariant, width: ds.borderWidth),
+      ),
       clipBehavior: Clip.antiAlias,
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Image.network(
-            p['imageUrl'] as String? ?? 'https://picsum.photos/400/200',
-            height: (p['height'] as num?)?.toDouble() ?? 140,
-            width: double.infinity,
-            fit: BoxFit.cover,
-            errorBuilder: (context, _, stackTrace) => Container(
-              height: (p['height'] as num?)?.toDouble() ?? 140,
-              color: Colors.grey.shade200,
-              child: const Icon(
-                Icons.broken_image,
-                size: 40,
-                color: Colors.grey,
-              ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              ds.spacing.xs,
+              ds.spacing.xs,
+              ds.spacing.xs,
+              0,
+            ),
+            child: EditorialMediaFrame.networkBanner(
+              context,
+              url: p['imageUrl'] as String? ?? 'https://picsum.photos/400/200',
+              height: bannerHeight,
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(ds.spacing.md),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   p['title'] as String? ?? 'Título do Card',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
-                    color: p['titleColor'] != null
-                        ? Color(
-                            int.parse(
-                              p['titleColor'].toString().replaceAll(
-                                '#',
-                                '0xFF',
-                              ),
-                            ),
-                          )
-                        : null,
-                  ),
+                  style: ds.typography.titleMedium.copyWith(color: titleColor),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   p['subtitle'] as String? ??
                       'Subtítulo detalhado do card para descrever a ação.',
-                  style: TextStyle(color: Colors.grey.shade700, fontSize: 14),
+                  style: ds.typography.bodyMedium.copyWith(
+                    color: ds.colors.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
           ),
-          Divider(height: 1, color: Colors.grey.shade200),
+          Divider(height: 1, color: ds.colors.outlineVariant),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Wrap(

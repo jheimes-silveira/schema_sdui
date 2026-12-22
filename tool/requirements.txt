@@ -1,0 +1,3 @@
+# Ferramentas Python para docs/images/ (capturas web + GIFs)
+playwright>=1.49.0
+Pillow>=10.0.0

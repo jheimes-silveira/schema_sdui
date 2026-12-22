@@ -119,7 +119,6 @@ class SchemaEditorState extends ChangeNotifier {
     _rootNodes.insert(clamped, node);
     _invalidateCaches();
     structureChanged.notifyListeners();
-    notifyListeners();
   }
 
   /// Insere filho em [parentId] na posição [index].
@@ -132,7 +131,6 @@ class SchemaEditorState extends ChangeNotifier {
     parent.children.insert(clamped, node);
     _invalidateCaches();
     structureChanged.notifyListeners();
-    notifyListeners();
   }
 
   WidgetNode? _newNode(String type, {required String? parentId}) {
@@ -167,7 +165,6 @@ class SchemaEditorState extends ChangeNotifier {
     parent.children.add(node);
     _invalidateCaches();
     structureChanged.notifyListeners();
-    notifyListeners();
   }
 
   /// Removes a widget and all its children from the tree.
@@ -186,7 +183,6 @@ class SchemaEditorState extends ChangeNotifier {
       }
       _invalidateCaches();
       structureChanged.notifyListeners();
-      notifyListeners();
     }
   }
 
@@ -272,7 +268,6 @@ class SchemaEditorState extends ChangeNotifier {
     }
     _invalidateCaches();
     structureChanged.notifyListeners();
-    notifyListeners();
     return true;
   }
 
@@ -315,9 +310,7 @@ class SchemaEditorState extends ChangeNotifier {
       targetList.insert(clampedIndex, node);
 
       _invalidateCaches();
-      // Importante: notifyListeners disparado após a mutação completa
       structureChanged.notifyListeners();
-      notifyListeners();
     }
   }
 

@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:schema_sdui/schema_sdui.dart';
@@ -14,7 +15,8 @@ class MockActionComponent extends ComponentDefinition {
   @override
   bool get acceptsChildren => false;
   @override
-  ComponentBuilder get builder => (context, node, children, {data}) => const SizedBox();
+  ComponentBuilder get builder =>
+      (context, node, children, {data}) => const SizedBox();
   @override
   FutureOr<Object?> onReceiveAction(context, node, action, data) {
     if (action == 'test_echo') return data;
@@ -37,7 +39,8 @@ class MockEventComponent extends ComponentDefinition {
   ComponentBuilder get builder => (context, node, children, {data}) {
     return ElevatedButton(
       onPressed: () {
-        SchemaActionScope.of(context).emit(node, 'event_triggered', {'value': 42});
+        SchemaActionScope.of(context)
+            .emit(node, 'event_triggered', {'value': 42});
       },
       child: const Text('Trigger Event'),
     );
@@ -54,7 +57,8 @@ class MockColumnComponent extends ComponentDefinition {
   @override
   bool get acceptsChildren => true;
   @override
-  ComponentBuilder get builder => (context, node, children, {data}) => Column(children: children);
+  ComponentBuilder get builder =>
+      (context, node, children, {data}) => Column(children: children);
 }
 
 class BatchTestComponent extends ComponentDefinition {
@@ -69,7 +73,8 @@ class BatchTestComponent extends ComponentDefinition {
   @override
   bool get acceptsChildren => false;
   @override
-  ComponentBuilder get builder => (context, node, children, {data}) => const SizedBox();
+  ComponentBuilder get builder =>
+      (context, node, children, {data}) => const SizedBox();
   @override
   FutureOr<Object?> onReceiveAction(context, node, action, data) {
     onAction(action);
@@ -88,12 +93,16 @@ void main() {
     testWidgets('should handle dispatchAction correctly', (tester) async {
       await tester.runAsync(() async {
         final node = WidgetNode(id: 'target_1', type: 'mock_action');
-        await tester.pumpWidget(MaterialApp(home: Scaffold(body: SchemaWidget(node: node))));
-        
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(body: SchemaWidget(node: node)),
+          ),
+        );
+
         final response = await SchemaComponentController.dispatchAction<String>(
-          'target_1', 
-          'test_echo', 
-          data: 'hello'
+          'target_1',
+          'test_echo',
+          data: 'hello',
         );
         expect(response, 'hello');
       });
@@ -103,15 +112,23 @@ void main() {
       await tester.runAsync(() async {
         final node1 = WidgetNode(id: 'node_1', type: 'mock_action');
         final node2 = WidgetNode(id: 'node_2', type: 'mock_action');
-        final root = WidgetNode(id: 'root', type: 'column', children: [node1, node2]);
+        final root = WidgetNode(
+          id: 'root',
+          type: 'column',
+          children: [node1, node2],
+        );
 
-        await tester.pumpWidget(MaterialApp(home: Scaffold(body: SchemaWidget(node: root))));
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(body: SchemaWidget(node: root)),
+          ),
+        );
 
         final response = await SchemaComponentController.dispatchAction<String>(
-          '', 
-          'test_echo', 
+          '',
+          'test_echo',
           data: 'batch',
-          targetComponentType: 'mock_action'
+          targetComponentType: 'mock_action',
         );
         expect(response, 'batch');
       });
@@ -146,25 +163,40 @@ void main() {
       expect((receivedData as Map)['value'], 42);
     });
 
-    testWidgets('should reach all matching components in batch', (tester) async {
+    testWidgets('should reach all matching components in batch', (
+      tester,
+    ) async {
       await tester.runAsync(() async {
         int receivedCount = 0;
         const testType = 'batch_test_final';
-        
-        Schemas.manager.registerComponent(BatchTestComponent(testType, (a) {
-          receivedCount++;
-        }));
+
+        Schemas.manager.registerComponent(
+          BatchTestComponent(testType, (a) {
+            receivedCount++;
+          }),
+        );
 
         final node1 = WidgetNode(id: 'b1', type: testType);
         final node2 = WidgetNode(id: 'b2', type: testType);
-        final root = WidgetNode(id: 'root', type: 'column', children: [node1, node2]);
+        final root = WidgetNode(
+          id: 'root',
+          type: 'column',
+          children: [node1, node2],
+        );
 
-        await tester.pumpWidget(MaterialApp(home: Scaffold(body: SchemaWidget(node: root))));
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(body: SchemaWidget(node: root)),
+          ),
+        );
 
-        await SchemaComponentController.dispatchAction('', 'ping', targetComponentType: testType);
+        await SchemaComponentController.dispatchAction(
+          '',
+          'ping',
+          targetComponentType: testType,
+        );
         expect(receivedCount, 2);
       });
     });
   });
 }
-

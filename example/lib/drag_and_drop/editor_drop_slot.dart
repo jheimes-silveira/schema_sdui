@@ -104,8 +104,10 @@ class EditorDropSlot extends StatelessWidget {
         }
         return ListenableBuilder(
           listenable: session,
-          builder: (context, _) =>
-              _buildIndicator(dragging: session.isDragging, hover: hover),
+          builder: (context, _) => _buildIndicator(
+            dragging: session.isDragging,
+            hover: hover,
+          ),
         );
       },
     );

@@ -6,6 +6,8 @@ import 'package:schema_sdui/schema_sdui.dart';
 import 'package:trama_ui/trama_ui.dart';
 
 import '../../../theme/app_tokens.dart';
+import '../../../theme/editorial_tab_bar.dart';
+import '../../../widgets/editorial/editorial_section_header.dart';
 import '../../../widgets/json_schema_view.dart';
 import '../schema_editor_state.dart';
 
@@ -63,7 +65,6 @@ class _InspectorRailState extends State<InspectorRail>
       decoration: BoxDecoration(
         color: ds.colors.surface,
         border: Border(left: BorderSide(color: ds.colors.outlineVariant)),
-        boxShadow: [ds.shadows.sm],
       ),
       // Layouta o conteúdo na largura-alvo e recorta durante a animação,
       // evitando overflows transitórios de RenderFlex.
@@ -88,58 +89,32 @@ class _InspectorRailState extends State<InspectorRail>
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 0, 0),
-                child: Row(
+              EditorialSectionHeader(
+                eyebrow: '* INSPECTOR',
+                titleBefore: 'Inspector',
+                subtitle: 'Menu 2 · edição e JSON',
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.tune,
-                      size: 20,
-                      color: ds.colors.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Inspector',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: ds.colors.onSurface,
-                            ),
-                          ),
-                          Text(
-                            'Menu 2 · edição e JSON',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: ds.colors.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                     IconButton(
                       tooltip: 'Limpar seleção',
                       onPressed: () => widget.state.clearSelection(),
                       icon: const Icon(Icons.deselect, size: 20),
+                      color: ds.colors.onSurfaceVariant,
                     ),
                     if (widget.onToggle != null)
                       IconButton(
                         tooltip: InspectorRail.collapseTooltip,
                         onPressed: widget.onToggle,
                         icon: const Icon(Icons.chevron_right, size: 22),
+                        color: ds.colors.onSurfaceVariant,
                       ),
                   ],
                 ),
               ),
-              TabBar(
+              EditorialTabBar.build(
+                ds: ds,
                 controller: _tabs,
-                labelStyle: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
                 tabs: const [
                   Tab(text: 'Componente'),
                   Tab(text: 'JSON'),
@@ -217,7 +192,7 @@ class _ComponentInspectorTab extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: Listenable.merge([
-        state,
+        state.structureChanged,
         state.selectionChanged,
         state.propertiesChanged,
       ]),
@@ -745,14 +720,14 @@ class _LiveJsonTabState extends State<_LiveJsonTab> {
   void initState() {
     super.initState();
     _schema = widget.state.toSchema();
-    widget.state.addListener(_scheduleRefresh);
+    widget.state.structureChanged.addListener(_scheduleRefresh);
     widget.state.propertiesChanged.addListener(_scheduleRefresh);
   }
 
   @override
   void dispose() {
     _debounce?.cancel();
-    widget.state.removeListener(_scheduleRefresh);
+    widget.state.structureChanged.removeListener(_scheduleRefresh);
     widget.state.propertiesChanged.removeListener(_scheduleRefresh);
     super.dispose();
   }
@@ -818,20 +793,20 @@ class _EmptyInspector extends StatelessWidget {
   Widget build(BuildContext context) {
     final ds = TrTheme.of(context);
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, size: 40, color: ds.colors.outline),
-            const SizedBox(height: 12),
+            SizedBox(height: ds.spacing.sm),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13,
+              style: ds.typography.bodySmall.copyWith(
                 color: ds.colors.onSurfaceVariant,
-                height: 1.4,
+                height: 1.35,
               ),
             ),
           ],

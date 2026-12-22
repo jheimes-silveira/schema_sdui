@@ -145,13 +145,10 @@ class _CanvasNodeRendererState extends State<CanvasNodeRenderer> {
 
     final children = _childrenWidgets();
 
-    Widget built = SchemaComponentController(
-      key: ValueKey(node.id),
+    Widget built = SchemaNodeHost(
       node: node,
       definition: definition,
-      builder: (context, effectiveData) {
-        return definition.builder(context, node, children, data: effectiveData);
-      },
+      children: children,
     );
 
     // Se for um widget de layout que está vazio, mostra um placeholder

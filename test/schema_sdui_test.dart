@@ -13,7 +13,8 @@ class MockTextComponent extends ComponentDefinition {
   @override
   bool get acceptsChildren => false;
   @override
-  ComponentBuilder get builder => (context, node, children, {data}) => Text(data?.toString() ?? '');
+  ComponentBuilder get builder =>
+      (context, node, children, {data}) => Text(data?.toString() ?? '');
 }
 
 class MockColumnComponent extends ComponentDefinition {
@@ -26,7 +27,8 @@ class MockColumnComponent extends ComponentDefinition {
   @override
   bool get acceptsChildren => true;
   @override
-  ComponentBuilder get builder => (context, node, children, {data}) => Column(children: children);
+  ComponentBuilder get builder =>
+      (context, node, children, {data}) => Column(children: children);
 }
 
 void main() {
@@ -47,9 +49,7 @@ void main() {
       final node = WidgetNode(
         id: 'root',
         type: 'column',
-        children: [
-          WidgetNode(id: 'child1', type: 'text'),
-        ],
+        children: [WidgetNode(id: 'child1', type: 'text')],
       );
 
       final json = node.toJson();
@@ -61,6 +61,4 @@ void main() {
       expect(fromJson.children.first.id, 'child1');
     });
   });
-
 }
-

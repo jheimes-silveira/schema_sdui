@@ -1,6 +1,12 @@
 name: schema_sdui
-description: "A professional Server-Driven UI (SDUI) engine and visual builder for Flutter. Create, manage, and update dynamic layouts in real-time via JSON with zero-rebuild reactivity."
-version: 0.2.0+2
+description: "Server-Driven UI (SDUI) engine for Flutter: JSON layouts, push-based state, targeted updates, and event-driven actions. Visual editor lives in the repo example app."
+version: 0.3.0
+topics:
+  - sdui
+  - server-driven-ui
+  - flutter
+  - json
+  - dynamic-ui
 homepage: https://github.com/jheimes-silveira/schema_sdui
 repository: https://github.com/jheimes-silveira/schema_sdui
 issue_tracker: https://github.com/jheimes-silveira/schema_sdui/issues

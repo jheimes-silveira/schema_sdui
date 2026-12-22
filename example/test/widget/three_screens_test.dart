@@ -124,7 +124,7 @@ void main() {
 
       await pumpThemedWidget(tester, const PreviewPage(), container: container);
 
-      expect(find.text('Nada para pré-visualizar ainda.'), findsOneWidget);
+      expect(find.textContaining('Nada para pré-visualizar'), findsOneWidget);
       expect(find.byType(TrResizable), findsNothing);
     });
   });

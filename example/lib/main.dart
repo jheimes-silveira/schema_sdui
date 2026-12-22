@@ -7,5 +7,7 @@ import 'components/custom_app_schema.dart';
 
 void main() {
   Schemas.load(CustomAppSchema());
+  // Log da vitrine na aba Eventos (produção: `emitPublicEvents = false`).
+  SchemaEngineConfig.emitPublicEvents = true;
   runApp(const ProviderScope(child: App()));
 }

@@ -14,57 +14,24 @@ class SchemaRepository {
       "id": "root_page",
       "type": "business_column",
       "children": [
-        {
-          "id": "user_greeting",
-          "type": "action_card",
-        },
-        {
-          "id": "card_welcome",
-          "type": "action_card",
-        },
-        {
-          "id": "main_inventory_display",
-          "type": "stock_status",
-        },
+        {"id": "user_greeting", "type": "action_card"},
+        {"id": "card_welcome", "type": "action_card"},
+        {"id": "main_inventory_display", "type": "stock_status"},
         {
           "id": "product_grid",
           "type": "business_column",
           "children": [
-            {
-              "id": "dynamic_prod_a",
-              "type": "dynamic_product_card",
-            },
-            {
-              "id": "dynamic_prod_b",
-              "type": "dynamic_product_card",
-            }
-          ]
+            {"id": "dynamic_prod_a", "type": "dynamic_product_card"},
+            {"id": "dynamic_prod_b", "type": "dynamic_product_card"},
+          ],
         },
-        {
-          "id": "demo_input",
-          "type": "input",
-        },
-        {
-          "id": "demo_counter",
-          "type": "counter",
-        },
-        {
-          "id": "welcome_text",
-          "type": "action_card",
-        },
-        {
-          "id": "banner_home",
-          "type": "action_card",
-        },
-        {
-          "id": "btn_confirm",
-          "type": "loading_button",
-        },
-        {
-          "id": "btn_cart",
-          "type": "loading_button",
-        }
-      ]
+        {"id": "demo_input", "type": "input"},
+        {"id": "demo_counter", "type": "counter"},
+        {"id": "welcome_text", "type": "action_card"},
+        {"id": "banner_home", "type": "action_card"},
+        {"id": "btn_confirm", "type": "loading_button"},
+        {"id": "btn_cart", "type": "loading_button"},
+      ],
     };
   }
 
@@ -81,7 +48,7 @@ class SchemaRepository {
       "card_welcome": {
         "title": "Bem-vindo à Flux Store",
         "subtitle": "Explore nossos componentes de negócio customizados.",
-        "imageUrl": "https://picsum.photos/400/200?random=10"
+        "imageUrl": "https://picsum.photos/400/200?random=10",
       },
       "main_inventory_display": {"sku": "FLUX-MAC-BOOK-2024"},
       "product_grid": {"spacing": 12.0},
@@ -93,11 +60,9 @@ class SchemaRepository {
         "title": "Ofertas do Dia",
         "subtitle": "Confira as melhores promoções hoje.",
       },
-      "banner_home": {
-        "imageUrl": "https://picsum.photos/800/200?random=11",
-      },
+      "banner_home": {"imageUrl": "https://picsum.photos/800/200?random=11"},
       "btn_confirm": {"label": "Finalizar Pedido"},
-      "btn_cart": {"label": "Adicionar ao Carrinho"}
+      "btn_cart": {"label": "Adicionar ao Carrinho"},
     };
 
     return db[id] ?? {};

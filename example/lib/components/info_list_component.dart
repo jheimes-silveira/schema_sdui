@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:schema_sdui/schema_sdui.dart';
+import 'package:trama_ui/trama_ui.dart';
 
 import '../support/cancelable_delay.dart';
 import '../test_repository.dart';
+import '../widgets/editorial/editorial_media_frame.dart';
 
 /// Componente de Info List
 /// Uma lista que exibe itens com ícone, título, descrição e URL de imagem.
@@ -51,30 +53,42 @@ class InfoListComponent extends ComponentDefinition {
       ];
     }
 
+    final ds = TrTheme.of(context);
     return Column(
       children: items.map((item) {
         final itemData = item as Map<String, dynamic>;
+        final imageUrl = itemData['imageUrl'] as String? ?? '';
         return ListTile(
-          leading: ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: Image.network(
-              itemData['imageUrl'] as String? ?? '',
-              width: 40,
-              height: 40,
-              fit: BoxFit.cover,
-              errorBuilder: (context, _, stackTrace) =>
-                  Icon(itemData['icon'] as IconData? ?? Icons.help_outline),
-            ),
-          ),
+          leading: imageUrl.isNotEmpty
+              ? EditorialMediaFrame.network(
+                  context,
+                  url: imageUrl,
+                  width: 40,
+                  mediaSize: EditorialMediaSize.thumbnail,
+                  errorIcon:
+                      itemData['icon'] as IconData? ?? Icons.help_outline,
+                )
+              : Icon(
+                  itemData['icon'] as IconData? ?? Icons.help_outline,
+                  color: ds.colors.onSurfaceVariant,
+                ),
           title: Text(
             itemData['title'] as String? ?? '',
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            style: ds.typography.labelLarge.copyWith(
+              color: ds.colors.onSurface,
+            ),
           ),
           subtitle: Text(
             itemData['description'] as String? ?? '',
-            style: const TextStyle(fontSize: 12),
+            style: ds.typography.bodySmall.copyWith(
+              color: ds.colors.onSurfaceVariant,
+            ),
           ),
-          trailing: const Icon(Icons.chevron_right, size: 16),
+          trailing: Icon(
+            Icons.chevron_right,
+            size: 16,
+            color: ds.colors.onSurfaceVariant,
+          ),
           dense: true,
         );
       }).toList(),

@@ -20,6 +20,7 @@ class DeviceFrame extends StatelessWidget {
     this.outerRadius = 36,
     this.innerRadius = 28,
     this.showHomeIndicator = true,
+    this.decorateShell,
   });
 
   final Widget child;
@@ -37,6 +38,11 @@ class DeviceFrame extends StatelessWidget {
   final double outerRadius;
   final double innerRadius;
   final bool showHomeIndicator;
+
+  /// Envolve apenas a moldura do aparelho (não o [Center] que ocupa o canvas).
+  ///
+  /// Útil no editor para limitar zonas de drop ao tamanho real do device.
+  final Widget Function(Widget shell)? decorateShell;
 
   @override
   Widget build(BuildContext context) {
@@ -61,54 +67,56 @@ class DeviceFrame extends StatelessWidget {
           }
         }
 
-        return Center(
-          child: SizedBox(
-            width: phoneWidth,
-            height: phoneHeight,
-            child: Container(
-              decoration: BoxDecoration(
-                color: ds.colors.surface,
-                borderRadius: BorderRadius.circular(outerRadius),
-                border: Border.all(
-                  color: const Color(0xFF1A1A1A),
-                  width: borderWidth,
-                ),
-                boxShadow: [ds.shadows.md, ds.shadows.sm],
+        final shell = SizedBox(
+          width: phoneWidth,
+          height: phoneHeight,
+          child: Container(
+            decoration: BoxDecoration(
+              color: ds.colors.surface,
+              borderRadius: BorderRadius.circular(outerRadius),
+              border: Border.all(
+                color: ds.colors.onSurface,
+                width: borderWidth,
               ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(innerRadius),
-                child: Column(
-                  children: [
-                    const _StatusBar(),
-                    Expanded(
-                      child: Container(
-                        color: backgroundColor ?? ds.colors.surface,
-                        child: child,
-                      ),
+              boxShadow: [ds.shadows.md, ds.shadows.sm],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(innerRadius),
+              child: Column(
+                children: [
+                  const _StatusBar(),
+                  Expanded(
+                    child: Container(
+                      color: backgroundColor ?? ds.colors.surface,
+                      child: child,
                     ),
-                    ?bottomNavigationBar,
-                    if (showHomeIndicator)
-                      ExcludeSemantics(
+                  ),
+                  ?bottomNavigationBar,
+                  if (showHomeIndicator)
+                    ExcludeSemantics(
+                      child: Container(
+                        height: 12,
+                        width: double.infinity,
+                        color: backgroundColor ?? ds.colors.surface,
+                        alignment: Alignment.center,
                         child: Container(
-                          height: 12,
-                          width: double.infinity,
-                          color: backgroundColor ?? ds.colors.surface,
-                          alignment: Alignment.center,
-                          child: Container(
-                            width: 100,
-                            height: 4,
-                            decoration: BoxDecoration(
-                              color: ds.colors.outlineVariant,
-                              borderRadius: BorderRadius.circular(2),
-                            ),
+                          width: 100,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: ds.colors.outlineVariant,
+                            borderRadius: BorderRadius.circular(2),
                           ),
                         ),
                       ),
-                  ],
-                ),
+                    ),
+                ],
               ),
             ),
           ),
+        );
+
+        return Center(
+          child: decorateShell == null ? shell : decorateShell!(shell),
         );
       },
     );

@@ -1,0 +1,63 @@
+name: Test schema_sdui
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**'
+  pull_request:
+    paths:
+      - '**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Pub get (package)
+        run: flutter pub get
+
+      - name: Analyze package
+        run: dart analyze --fatal-infos
+
+      - name: Performance gate (N=200)
+        env:
+          SDUI_PERF_BYID_MS: '220'
+          SDUI_PERF_ALL_MS: '4000'
+        run: flutter test --plain-name PERF-GATE
+
+      - name: Test package
+        run: flutter test
+
+  vitrine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Pub get (example)
+        working-directory: example
+        run: flutter pub get
+
+      - name: Widget tests (shell + responsive)
+        working-directory: example
+        run: |
+          flutter test test/widget/showcase_shell_test.dart
+          flutter test test/widget/responsive_editor_test.dart

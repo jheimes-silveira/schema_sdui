@@ -39,4 +39,5 @@
   <text x="80" y="190" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="64" font-weight="700" fill="#1E1B4B">schema_sdui</text>
   <text x="82" y="238" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" fill="#3730A3">Server-Driven UI em Flutter com estado reativo e editor visual de JSON</text>
   <text x="82" y="272" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="16" fill="#405F90">Flutter · material_ui · trama_ui · licença MIT</text>
+  <text x="82" y="300" font-family="'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#4C1D95">Live demo: schema-sdui-demo.web.app</text>
 </svg>

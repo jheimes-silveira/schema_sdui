@@ -2,14 +2,36 @@
 
 ![Banner do schema_sdui com nome do projeto, frase de valor e um mock de celular renderizando um layout SDUI](images/banner.svg)
 
+[![pub package](https://img.shields.io/pub/v/schema_sdui.svg)](https://pub.dev/packages/schema_sdui)
 [![Flutter >= 3.47.0](https://img.shields.io/badge/Flutter-%3E%3D3.47.0-02569B)](https://docs.flutter.dev/platform-integration/web/building)
 [![Dart ^3.13.0](https://img.shields.io/badge/Dart-%5E3.13.0-0175C2)](https://dart.dev/tools/analysis)
 [![Design System trama_ui](https://img.shields.io/badge/Design%20System-trama__ui-4C1D95)](https://pub.dev/packages/trama_ui)
 [![Licença MIT](https://img.shields.io/badge/Licen%C3%A7a-MIT-yellow)](https://opensource.org/license/MIT)
 
-**schema_sdui** é o motor **Server-Driven UI (SDUI)** e **editor visual** para Flutter — sucessor do pacote [`schema_build`](https://pub.dev/packages/schema_build). Nesta versão (`0.2.0+2`) o pacote expõe o motor em `lib/` e a vitrine interativa em `example/`.
+**[schema_sdui](https://pub.dev/packages/schema_sdui)** é o motor **Server-Driven UI (SDUI)** e **editor visual** para Flutter, publicado no **pub.dev** (versão atual `0.2.0+2`). O pacote expõe o motor em `lib/`; a vitrine interativa fica no app `example/` do repositório e na [live demo](https://schema-sdui-demo.web.app).
 
-> **Nota de verificação:** este tutorial foi escrito a partir de comandos executados, arquivos lidos e telas capturadas do app deste repositório rodando no navegador em **19/12/2026**. Onde algo não pôde ser verificado no ambiente, o texto diz isso explicitamente.
+> **Nota de verificação:** GIFs (`demo.gif`, `navegacao.gif`) são **Flutter Web desktop** (viewport **1440×900**, exportados a **720 px** de largura) — não há demonstração mobile nos GIFs. PNGs `*-mobile.png` cobrem o layout estreito separadamente. Regenerar: build web + `capture_docs_media.py` (`tool/README.md`). O `demo.gif` inclui faixa **Demo: schema-sdui-demo.web.app** no frame 1.
+
+## Sumário
+
+| | |
+|---|---|
+| **Teste agora** | **[Live demo](https://schema-sdui-demo.web.app)** · [§0 Roteiro 10 min](#0-teste-online-roteiro-de-10-minutos) |
+| Capítulos curtos | [01 Conceitos](01-conceitos-sdui.md) · [02 Componente](02-primeiro-componente.md) · [03 JSON/IDs](03-arvore-json-ids.md) · [04 Eventos](04-eventos-e-estado.md) · [05 Backend](05-integracao-backend.md) · [06 Vitrine](06-vitrine-example.md) |
+| Referência | [API](referencia-api.md) · [Componentes demo](referencia-componentes.md) |
+| Índice | [docs/README.md](README.md) |
+
+---
+
+## 0. Teste online (roteiro de 10 minutos)
+
+**URL:** [https://schema-sdui-demo.web.app](https://schema-sdui-demo.web.app) — vitrine `example/` no Firebase, sem instalar Flutter.
+
+1. **Editor (~3 min)** — Paleta → **Coluna** + **Botão** + **Input** → selecione a coluna → ajuste propriedades → alterne inspector para **JSON**.  
+2. **Eventos (~5 min)** — **+** em um produto → catálogo **Desconto 20%** → **Get Stock (Fone)** → **Update Carrinho (ID)** → acompanhe o **Log**.  
+3. **Preview (~2 min)** — Device + JSON exportado do Editor.
+
+Redimensione a janela (430px mobile / 1440px desktop). Detalhes de deploy e paridade local: [06-vitrine-example.md](06-vitrine-example.md).
 
 ---
 
@@ -26,15 +48,17 @@
 
 **Público-alvo:** desenvolvedores Flutter que querem entender como o motor funciona, como registrar um componente e como usar a vitrine para experimentar antes de integrar o pacote num app real.
 
+**Primeiro passo sugerido:** [live demo](https://schema-sdui-demo.web.app) e [§0](#0-teste-online-roteiro-de-10-minutos).
+
 ---
 
 ## 2. Demonstração visual
 
-O GIF abaixo mostra um fluxo real da vitrine em viewport mobile (`430×932`): abrir a paleta, adicionar um botão, selecionar a coluna e abrir o inspector, alternar para a aba **Eventos**, trocar para o tema escuro e abrir a aba **Preview** com o JSON gerado.
+O GIF abaixo mostra um fluxo da vitrine em **Flutter Web desktop** (`1440×900`): editor com paleta e inspector laterais, inserção de botão, abas **Eventos** (claro e escuro) e **Preview**. Screenshots mobile ficam nas tabelas abaixo — não nos GIFs.
 
-![GIF de demonstração da vitrine: paleta do editor, inserção de botão, inspector, aba Eventos, troca para tema escuro e aba Preview](images/demo.gif)
+![GIF desktop da vitrine web: editor com paleta e inspector, Eventos claro/escuro e Preview](images/demo.gif)
 
-> Todas as imagens desta seção foram capturadas em **19/12/2026** do app `example/` deste repositório rodando no navegador a partir de `example/build/web` servido em `http://localhost:8125`. Nenhuma imagem veio de outro projeto.
+> GIFs e PNGs canônicos: `tool/capture_docs_media.py` sobre `example/build/web` (ver nota no topo do tutorial).
 
 ### Mobile (`430×932`)
 
@@ -97,7 +121,9 @@ Além da vitrine, o pacote expõe (em `lib/schema_sdui.dart`): `SchemaConfig`, `
 
 ## 5. Tecnologias
 
-### Pacote (`pubspec.yaml` — versão `0.2.0+2`)
+### Pacote ([`schema_sdui` no pub.dev](https://pub.dev/packages/schema_sdui) — versão `0.2.0+2`)
+
+Dependências declaradas no `pubspec.yaml` do pacote:
 
 | Dependência | Versão no manifest | Papel | Link oficial verificado |
 |---|---|---|---|
@@ -112,7 +138,7 @@ Além da vitrine, o pacote expõe (em `lib/schema_sdui.dart`): `SchemaConfig`, `
 
 | Dependência | Versão no manifest | Papel | Link oficial verificado |
 |---|---|---|---|
-| `schema_sdui` | `path: ../` | O próprio pacote local | — |
+| `schema_sdui` | `path: ../` | Dependência local (só desenvolvimento no repo) | [pub.dev](https://pub.dev/packages/schema_sdui) |
 | `material_ui` | `^1.14.0` | Base Material | [pub.dev/packages/material_ui](https://pub.dev/packages/material_ui) |
 | `trama_ui` | `^0.1.1` | Design System (tokens `TrTheme`, `TrSpacing`, `TrBorderRadius`, `TrBreakpoints`, `TrScaffold`, `TrResizable`) | [pub.dev/packages/trama_ui](https://pub.dev/packages/trama_ui) |
 | `flutter_riverpod` | `^3.5.0` | Estado do app (tema, idioma, aba atual, schema do editor) | [pub.dev/packages/flutter_riverpod](https://pub.dev/packages/flutter_riverpod) |
@@ -121,7 +147,7 @@ Além da vitrine, o pacote expõe (em `lib/schema_sdui.dart`): `SchemaConfig`, `
 | `flutter_localizations` | SDK | Delegações de localização (`en`, `pt_BR`) | [api.flutter.dev — flutter_localizations](https://api.flutter.dev/flutter/flutter_localizations/flutter_localizations-library.html) |
 | `integration_test` | SDK | Testes de integração | [docs.flutter.dev/testing](https://docs.flutter.dev/testing) |
 
-> **Atenção:** o pacote **não está publicado no pub.dev** no momento desta verificação — `https://pub.dev/packages/schema_sdui` respondeu **404** em 19/12/2026. Use a dependência local (`path: ../`) como faz o `example/`. O repositório no GitHub ([jheimes-silveira/schema_sdui](https://github.com/jheimes-silveira/schema_sdui)) responde, mas ainda aparece **vazio** (sem commits publicados); o repositório local também está sem commits (`git log` retorna "does not have any commits yet").
+> **Instalação em apps:** `flutter pub add schema_sdui material_ui` — ver [README](../README.md#instalação). O `example/` deste repositório usa `path: ../` para testar o motor antes de publicar uma nova versão no pub.dev.
 
 ---
 
@@ -141,7 +167,17 @@ Para gerar os assets da loja e o GIF de demonstração é necessário Pillow: `p
 
 ## 7. Rodando do zero
 
-A partir da pasta do repositório (`schema_sdui/`):
+**Consumir o motor num app novo (pub.dev):**
+
+```bash
+flutter create meu_app_sdui
+cd meu_app_sdui
+flutter pub add schema_sdui material_ui
+```
+
+Siga [`docs/02-primeiro-componente.md`](02-primeiro-componente.md) para registrar componentes e renderizar um `SchemaWidget`.
+
+**Desenvolver o pacote e a vitrine** — a partir da pasta do repositório (`schema_sdui/`):
 
 ```bash
 # 1) Dependências do pacote e análise/testes do motor
@@ -251,7 +287,7 @@ schema_sdui/
 │   │   ├── drag_and_drop/        # drag-and-drop do editor
 │   │   ├── state/                # controladores (tema, idioma, navegação, schema)
 │   │   ├── theme/app_tokens.dart # AppBreakpoints, AppMotion, AppSizes
-│   │   └── widgets/              # banner de migração, JSON schema view, etc.
+│   │   └── widgets/              # JSON schema view, frames, etc.
 │   ├── assets/products/          # 6 imagens de produtos da loja
 │   ├── assets/banners/           # hero.png
 │   ├── test/                     # unit, widget e integration (72 testes + 1 skip)
@@ -308,6 +344,7 @@ O `SchemaManager` é apenas um `Map<String, ComponentDefinition>` indexado por `
 // lib/src/schema/schema_widget.dart (trecho)
 final definition = Schemas.manager.getDefinition(node.type);
 if (definition == null) {
+  // Debug: placeholder âmbar; release: SizedBox.shrink()
   return const SizedBox.shrink();
 }
 return SchemaActionScope(
@@ -328,7 +365,7 @@ return SchemaActionScope(
 );
 ```
 
-**Por quê:** cada nó ganha seu próprio `SchemaComponentController` (chaveado por `node.id`), então o estado e os dados empurrados são isolados por nó; um tipo desconhecido simplesmente não renderiza (`SizedBox.shrink`) em vez de quebrar a tela.
+**Por quê:** cada nó ganha seu próprio `SchemaComponentController` (chaveado por `node.id`), então o estado e os dados empurrados são isolados por nó; um tipo desconhecido não quebra a tela — em **debug** mostra placeholder com o `type`; em **release** não ocupa espaço. Ver [referencia-api.md](referencia-api.md).
 
 ### 10.3 Componentes com metadados para o editor
 
@@ -438,14 +475,14 @@ Os breakpoints e medidas compartilhadas ficam em `example/lib/theme/app_tokens.d
 
 Cobertura da suíte de `example/` (pelos nomes de arquivos/testes):
 
-- **Unitários** (`example/test/unit/`): `theme_controller`, `locale_controller`, `schema_serializer`, `editor_drop_acceptance`, `editor_palette_components`, `editor_audit_plan`, `event_log_cart`, `migration_config`, `app_strings`.
+- **Unitários** (`example/test/unit/`): `theme_controller`, `locale_controller`, `schema_serializer`, `editor_drop_acceptance`, `editor_palette_components`, `editor_audit_plan`, `event_log_cart`, `app_strings`.
 - **Widget** (`example/test/widget/`): `three_screens_test` (exatamente 3 abas; diálogo de info), `showcase_shell_test` (troca de tema preserva a aba), `responsive_editor_test`, `events_ecommerce_test` (adicionar/incrementar/remover do carrinho, checkout, tema escuro, texto ampliado 2×), `drag_and_drop_editor_test`, `editor_audit_plan_widget_test`.
 - **Integração** (`example/test/integration/`): `build_web_release_audit_test`, `repo_hygiene_test`, `release_readiness_audit_test`, `e2e_smoke_widget_test`, `schema_serializer_filesystem_test`.
 
 Ferramenta de GIF: `tool/build_demo_gif.py` (mesmo usado para gerar `docs/images/demo.gif`) recebe pasta de frames, saída, largura e duração do quadro:
 
 ```bash
-python tool/build_demo_gif.py docs/images/demo-frames docs/images/demo.gif 480 500
+python tool/build_demo_gif.py docs/images/demo-frames docs/images/demo.gif 720 500
 ```
 
 Os testes em `example/integration_test/` (`e2e_open_demo_test.dart`, `e2e_landing_navigation_test.dart`) **não foram executados** nesta rodada — exigem `integration_test` rodando em dispositivo/emulador ou Chrome com `flutter drive`/`flutter test integration_test`.
@@ -462,7 +499,7 @@ Os testes em `example/integration_test/` (`e2e_open_demo_test.dart`, `e2e_landin
 | O canvas do editor aparece vazio ao mudar para desktop | Observado nesta rodada: ao redimensionar de `430×932` para `1440×900` o editor reconstruiu o device vazio. Adicione os componentes novamente pela paleta (ou use o `+`). |
 | `flutter test` em `example/` leva mais de 2 minutos | Normal: a suíte inclui o `build_web_release_audit_test.dart`, que roda `flutter build web --release` completo. Para um ciclo rápido, rode um arquivo específico, ex.: `flutter test test/widget/three_screens_test.dart`. |
 | `python tool/generate_product_assets.py` falha com `ModuleNotFoundError: PIL` | Instale o Pillow: `pip install pillow`. Nesta máquina foi usado Python 3.11.9 com Pillow 12.2.0. |
-| Link do pacote no pub.dev dá 404 | O `schema_sdui` ainda não foi publicado no pub.dev (verificado em 19/12/2026). Use a dependência local `schema_sdui: { path: ../ }` como no `example/`. |
+| `pub get` não resolve `schema_sdui` | Confira a versão mínima (`^0.2.0`), Flutter `>=3.47.0` e Dart `^3.13.0`. Veja a aba **Versions** em [pub.dev/packages/schema_sdui](https://pub.dev/packages/schema_sdui). |
 
 ---
 
@@ -470,7 +507,6 @@ Os testes em `example/integration_test/` (`e2e_open_demo_test.dart`, `e2e_landin
 
 Ideias de evolução (não são promessas nem funcionalidades existentes):
 
-- publicar o pacote no pub.dev (hoje o link retorna 404) e preencher o repositório no GitHub;
 - persistir o schema editado no editor (salvar/carregar JSON) para além do Preview;
 - ampliar a paleta da demo com listas e outros componentes já registrados no `CustomAppSchema`;
 - mais exemplos de aplicação de `dispatchAction<T>` (comunicação bidirecional) na vitrine;
@@ -492,7 +528,7 @@ Ideias de evolução (não são promessas nem funcionalidades existentes):
 ## 15. Autor, créditos e licença
 
 - **Autor:** Jheime Silveira — [github.com/jheimes-silveira](https://github.com/jheimes-silveira)
-- **Projeto de referência / antecessor:** [`schema_build`](https://pub.dev/packages/schema_build) (pacote no pub.dev, respondeu 200 em 19/12/2026). O `schema_sdui` é o sucessor: muda o nome do pacote e migra a base Material para `material_ui` + bridge no app host. Consulte também o `README.md` e o `CHANGELOG.md`.
+- **Pacote:** [`schema_sdui`](https://pub.dev/packages/schema_sdui) no pub.dev
 - **Design System da vitrine:** [`trama_ui`](https://pub.dev/packages/trama_ui) · **Base Material:** [`material_ui`](https://pub.dev/packages/material_ui)
 - **Licença:** MIT — `Copyright (c) 2026 Jheime Silveira`. O texto completo está em [LICENSE](../LICENSE) e pode ser consultado também em [opensource.org/license/MIT](https://opensource.org/license/MIT).
 

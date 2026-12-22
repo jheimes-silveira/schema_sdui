@@ -15,6 +15,7 @@ class EditorialSectionHeader extends StatelessWidget {
     this.italicHighlight = false,
     this.subtitle,
     this.trailing,
+    this.showMagentaRule = true,
   });
 
   final String? eyebrow;
@@ -24,6 +25,7 @@ class EditorialSectionHeader extends StatelessWidget {
   final bool italicHighlight;
   final String? subtitle;
   final Widget? trailing;
+  final bool showMagentaRule;
 
   @override
   Widget build(BuildContext context) {
@@ -54,12 +56,18 @@ class EditorialSectionHeader extends StatelessWidget {
                   SizedBox(height: spacing.xxs),
                 ],
                 if (titleHighlight != null)
-                  EditorialHighlightText(
-                    before: titleBefore,
-                    highlight: titleHighlight!,
-                    after: titleAfter,
-                    italicHighlight: italicHighlight,
-                    maxWidth: double.infinity,
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      return EditorialHighlightText(
+                        before: titleBefore,
+                        highlight: titleHighlight!,
+                        after: titleAfter,
+                        italicHighlight: italicHighlight,
+                        maxWidth: constraints.maxWidth.isFinite
+                            ? constraints.maxWidth
+                            : 360,
+                      );
+                    },
                   )
                 else
                   Text(
@@ -75,12 +83,14 @@ class EditorialSectionHeader extends StatelessWidget {
                     ),
                   ),
                 ],
-                SizedBox(height: spacing.xs),
-                Container(
-                  width: 48,
-                  height: 3,
-                  color: EditorialPapelTheme.magentaAcessivel,
-                ),
+                if (showMagentaRule) ...[
+                  SizedBox(height: spacing.xs),
+                  Container(
+                    width: 48,
+                    height: 3,
+                    color: EditorialPapelTheme.magentaAcessivel,
+                  ),
+                ],
               ],
             ),
           ),

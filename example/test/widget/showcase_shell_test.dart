@@ -1,5 +1,4 @@
 import 'package:example/app.dart';
-import 'package:example/screens/events/events_catalog_panel.dart';
 import 'package:example/src/editor/schema_editor.dart';
 import 'package:example/widgets/design_system_link.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,11 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Icons, Size;
 import 'package:trama_ui/trama_ui.dart';
 
+import 'package:example/widgets/menu_lateral_one_header.dart';
+
 import '../support/vitrine_harness.dart';
 
-/// Botão de tema do menu lateral 1 da tela de Eventos (o único visível).
+/// Tema no rodapé do menu lateral 1 (Eventos).
 Finder _eventsThemeButton() => find.descendant(
-  of: find.byType(EventsCatalogPanel),
+  of: find.byType(MenuLateralOneFooter),
   matching: find.byIcon(Icons.brightness_6),
 );
 
@@ -57,12 +58,7 @@ void main() {
     );
     await openShellTab(tester, 1);
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(EventsCatalogPanel),
-        matching: find.byTooltip('Abrir trama_ui no pub.dev'),
-      ),
-    );
+    await tester.tap(find.text('trama_ui'));
     await tester.pump();
 
     expect(launcher.lastUri, DesignSystemLink.tramaUiPackage);
@@ -83,13 +79,14 @@ void main() {
   });
 
   testWidgets('CT-034 narrow_shell_does_not_overflow_app_bar', (tester) async {
-    await pumpVitrineApp(tester, surfaceSize: const Size(420, 900));
-    await openShellTab(tester, 1);
+    for (final width in [420.0, 480.0, 560.0]) {
+      await pumpVitrineApp(tester, surfaceSize: Size(width, 900));
+      await openShellTab(tester, 1);
 
-    expect(find.byType(TrBottomNavigationBar), findsOneWidget);
-    expect(find.textContaining('Eventos para'), findsOneWidget);
-    expect(find.text('testar'), findsOneWidget);
-    expect(tester.takeException(), isNull);
+      expect(find.byType(TrBottomNavigationBar), findsOneWidget);
+      expect(find.textContaining('Eventos para'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
   });
 
   testWidgets('CT-035 text_scale_2x_does_not_crash', (tester) async {

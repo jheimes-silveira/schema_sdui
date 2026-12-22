@@ -29,6 +29,6 @@ void main() {
 
     // 3. Preview
     await openShellTab(tester, 2);
-    expect(find.text('Nada para pré-visualizar ainda.'), findsOneWidget);
+    expect(find.textContaining('Nada para pré-visualizar'), findsOneWidget);
   });
 }

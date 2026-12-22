@@ -99,9 +99,23 @@ class _EmptyCanvasDrop extends StatelessWidget {
       builder: (context, candidate, _) {
         final session = EditorDragScope.maybeOf(context);
         final hover = candidate.isNotEmpty;
-        final dragging = session?.isDragging ?? false;
-        final active = hover || dragging;
-        return Padding(
+        return _buildEmptyDropBody(
+          context,
+          session: session,
+          hover: hover,
+        );
+      },
+    );
+  }
+
+  Widget _buildEmptyDropBody(
+    BuildContext context, {
+    required EditorDragSession? session,
+    required bool hover,
+  }) {
+    Widget content(bool dragging) {
+      final active = hover || dragging;
+      return Padding(
           padding: const EdgeInsets.all(16),
           child: AnimatedContainer(
             duration: AppMotion.of(context, AppMotion.fast),
@@ -157,7 +171,14 @@ class _EmptyCanvasDrop extends StatelessWidget {
             ),
           ),
         );
-      },
+    }
+
+    if (session == null) {
+      return content(false);
+    }
+    return ListenableBuilder(
+      listenable: session,
+      builder: (context, _) => content(session.isDragging),
     );
   }
 }

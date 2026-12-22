@@ -1,66 +1,109 @@
 # schema_sdui
 
+[![pub package](https://img.shields.io/pub/v/schema_sdui.svg)](https://pub.dev/packages/schema_sdui)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Try%20now-6366F1?style=flat&logo=flutter&logoColor=white)](https://schema-sdui-demo.web.app)
 
-**schema_sdui** é o motor **Server-Driven UI (SDUI)** e editor visual para Flutter — sucessor do pacote [`schema_build`](https://pub.dev/packages/schema_build). Layouts e telas podem ser entregues via JSON, com estado reativo *push-based* e registro extensível de componentes.
+Pacote no pub.dev: **[pub.dev/packages/schema_sdui](https://pub.dev/packages/schema_sdui)**
 
-> **Quer ver antes de clonar?** Abra a **[vitrine interativa](https://schema-sdui-demo.web.app)** no navegador (Editor, Eventos e Preview).
+Biblioteca Flutter de **Server-Driven UI (SDUI)**: telas descritas em **JSON** (`WidgetNode`), renderizadas com componentes registrados em tempo de execução, estado **push-based** e comunicação por **eventos e ações**.
 
-> Versão atual do pacote: `0.2.0+2`. Requer Flutter `>=3.47.0` e Dart `^3.13.0`. Ainda não publicado no pub.dev — use dependência local (`path:`).
+## Live demo — teste sem instalar Flutter
 
-![GIF da vitrine schema_sdui: paleta do editor, inserção de componente, inspector, aba Eventos, tema escuro e Preview](docs/images/demo.gif)
+**[https://schema-sdui-demo.web.app](https://schema-sdui-demo.web.app)**
+
+Vitrine publicada no Firebase (build do `example/`). Três abas: **Editor** (montar UI + JSON), **Eventos** (loja Flux Store, catálogo de APIs do motor, log ao vivo), **Preview** (device + JSON).
+
+**Roteiro rápido (~10 min):** Editor → adicione Coluna/Botão e veja o JSON → Eventos → `+` em um produto → catálogo **Desconto 20%** e **Get Stock (Fone)** → confira o **Log** → Preview. Detalhes em [`docs/06-vitrine-example.md`](docs/06-vitrine-example.md) e no [tutorial §0](docs/tutorial.md#0-teste-online-roteiro-de-10-minutos).
+
+> A demo é **Flutter Web** responsivo (mobile/desktop no navegador). Builds Android/iOS usam o mesmo motor; capturas e hosting público focam na web.
+
+![GIF desktop (Flutter Web): paleta, inspector, Eventos e Preview](docs/images/demo.gif)
+
+## O que está no pacote e o que não está
+
+| Incluído em `package:schema_sdui` | Fora do pacote (vitrine / demo) |
+|---|---|
+| `WidgetNode`, `SchemaWidget`, `ComponentDefinition` | Editor visual drag-and-drop |
+| `SchemaComponentController` (push, update, ações) | App `example/` e **[live demo](https://schema-sdui-demo.web.app)** |
+| `SchemaActionScope`, eventos, `ActionHandler` opcional | `trama_ui`, Riverpod (só no example) |
+
+Versão **[0.3.0](https://pub.dev/packages/schema_sdui)** (a publicar) · Flutter `>=3.47.0` · Dart `^3.13.0`.
+
+## Instalação
+
+No seu app Flutter:
+
+```bash
+flutter pub add schema_sdui material_ui
+```
+
+Ou em `pubspec.yaml`:
+
+```yaml
+dependencies:
+  schema_sdui: ^0.3.0
+  material_ui: ^1.14.0   # base Material no app host
+```
+
+Documentação da API no pub.dev: aba **Documentation** em [pub.dev/packages/schema_sdui](https://pub.dev/packages/schema_sdui). Guia completo neste repositório em [`docs/`](docs/README.md).
+
+**Contribuidores** do monorepo continuam usando `path: ../` no `example/`, como no fluxo de desenvolvimento local. Novas versões: [`docs/publicacao-pubdev.md`](docs/publicacao-pubdev.md).
+
+## Início rápido
+
+1. Implemente um `Schema` e registre componentes (`ComponentDefinition`).
+2. Carregue o schema antes de `runApp`.
+3. Renderize a árvore com `SchemaWidget`.
+
+```dart
+import 'package:schema_sdui/schema_sdui.dart';
+
+class AppSchema implements Schema {
+  @override
+  void components(SchemaManager manager) {
+    manager.registerComponent(HelloTextComponent());
+  }
+}
+
+void main() {
+  Schemas.load(AppSchema());
+  runApp(const MyApp());
+}
+```
+
+Componente mínimo, JSON e `MaterialApp` completos: **[`docs/02-primeiro-componente.md`](docs/02-primeiro-componente.md)**. Referência da vitrine: [`example/lib/components/custom_app_schema.dart`](example/lib/components/custom_app_schema.dart).
 
 ## Documentação
 
-- **[Tutorial completo (`docs/tutorial.md`)](docs/tutorial.md)** — o que é, screenshots reais (claro/escuro, mobile/desktop), GIF de demonstração, tecnologias, como rodar a vitrine no navegador, estrutura, destaques do código, testes, problemas comuns e licença.
-- **[README da vitrine (`example/README.md`)](example/README.md)** — telas do app de demonstração e design system.
-- [`CHANGELOG.md`](CHANGELOG.md) e [`LICENSE`](LICENSE) (MIT).
+| Documento | Conteúdo |
+|---|---|
+| [**Tutorial completo**](docs/tutorial.md) | Guia longo, screenshots, testes, problemas comuns |
+| [01 — Conceitos SDUI](docs/01-conceitos-sdui.md) | Problema, fluxo, glossário |
+| [02 — Primeiro componente](docs/02-primeiro-componente.md) | Passo a passo + código executável |
+| [03 — Árvore, IDs e chaves](docs/03-arvore-json-ids.md) | `type`, `id`, `properties` |
+| [04 — Eventos e estado](docs/04-eventos-e-estado.md) | Push, overrides, `emit`, `dispatchAction` |
+| [05 — Integração backend](docs/05-integracao-backend.md) | `SchemaRepository`, contrato JSON |
+| [06 — Vitrine e live demo](docs/06-vitrine-example.md) | `example/`, Firebase, roteiro online |
+| [Referência da API](docs/referencia-api.md) | Exports e mecanismos |
+| [Desempenho do motor](docs/desempenho-motor.md) | Contrato de updates e stress tests |
+| [Catálogo de componentes (demo)](docs/referencia-componentes.md) | Todos os `type` do example |
+| [README da vitrine](example/README.md) | Rodar local, estrutura, testes |
 
-## Vitrine web (`example/`)
+[`CHANGELOG.md`](CHANGELOG.md) · [`LICENSE`](LICENSE) (MIT)
 
-O app de demonstração fica neste repositório em **`example/`** (três abas: Editor, Eventos e Preview). A versão pública é publicada no **Firebase Hosting** a cada merge na `main` (workflows em `.github/workflows/firebase-hosting-*.yml`).
+## Vitrine local (`example/`)
 
-Local:
+Paridade com a live demo após `flutter build web --release`:
 
 ```bash
 cd example
 flutter pub get
 flutter build web --release
 python -m http.server 8125 --directory build/web
-# abra http://localhost:8125
 ```
 
-Deploy manual (requer [Firebase CLI](https://firebase.google.com/docs/cli) e projeto `schema-sdui-demo`):
-
-```bash
-cd example && flutter build web --release --pwa-strategy=none
-cd .. && firebase deploy --only hosting
-```
-
-`flutter run -d chrome` também funciona para desenvolvimento (documentado em [`example/README.md`](example/README.md)).
-
-## Início rápido
-
-```dart
-import 'package:schema_sdui/schema_sdui.dart';
-
-void main() {
-  Schemas.load(MyAppSchema());
-  runApp(const MyApp());
-}
-```
-
-Registre `ComponentDefinition`s, monte um `WidgetNode` a partir do JSON do backend e renderize com `SchemaWidget`. Detalhes em [`docs/tutorial.md`](docs/tutorial.md).
-
-## Migração desde `schema_build`
-
-| Antes | Depois |
-| --- | --- |
-| `package:schema_build/schema_build.dart` | `package:schema_sdui/schema_sdui.dart` |
-| `flutter/material.dart` (no pacote) | `material_ui` + bridge no app host |
-
-Consulte o [CHANGELOG](CHANGELOG.md) e o aviso no README do pacote legado.
+CI na branch `main` publica em [schema-sdui-demo.web.app](https://schema-sdui-demo.web.app) (`.github/workflows/firebase-hosting-merge.yml`).
 
 ---
 

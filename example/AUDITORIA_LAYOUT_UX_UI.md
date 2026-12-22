@@ -5,6 +5,8 @@
 > **Data:** 2026-12-19
 > **Natureza desta etapa:** auditoria somente-leitura. Nenhum arquivo de código, tema, token, asset ou configuração foi alterado.
 
+> **Atualização (22/12/2026):** o `MigrationBanner` foi **removido** do `showcase_shell` (arquivos `migration_banner.dart` / `migration_config.dart` excluídos). Itens **UX-023** abaixo descrevem o estado na data da auditoria original.
+
 **Convenção de evidência usada em todo o relatório**
 
 - `[Fato]` — observado diretamente no código, na árvore semântica, no screenshot ou na saída de ferramenta.
@@ -20,7 +22,7 @@ O app é uma vitrine Flutter com **três telas acessíveis** (`Editor`, `Eventos
 **Principais forças**
 
 - `TrResizable` é usado nas telas de Eventos e Preview e expõe semântica correta de divisor (`slider "Redimensionar catálogo de eventos"`).
-- `JsonSchemaView` e `MigrationBanner` usam tokens do tema de verdade (`ds.colors`, `ds.spacing`, `ds.typography`).
+- `JsonSchemaView` usa tokens do tema de verdade (`ds.colors`, `ds.spacing`, `ds.typography`).
 - Cuidado de engenharia em pontos-chave: log com capacidade limitada e notificações coalescidas, debounce de 180 ms no inspector e de 300 ms no JSON, delays canceláveis nos componentes, memoização por nó no canvas.
 - Estados vazios claros no Preview, no carrinho e no inspector, com orientação do próximo passo.
 
@@ -53,7 +55,7 @@ O app é uma vitrine Flutter com **três telas acessíveis** (`Editor`, `Eventos
 - **Editor** (`lib/src/editor/schema_editor.dart` + rails, canvas, drag-and-drop, inspector).
 - **Eventos** (`lib/screens/events/*`): catálogo, device de e-commerce, log e diálogo de informação.
 - **Preview** (`lib/screens/preview/preview_page.dart`): estado vazio (com conteúdo não foi possível popular).
-- **Componentes reutilizáveis**: `DeviceFrame`, `PhonePreview`, `JsonSchemaView`, `MigrationBanner`, `EventsCatalogPanel`, `EventLogPanel`, `InspectorRail`, `ComponentPaletteRail`.
+- **Componentes reutilizáveis**: `DeviceFrame`, `PhonePreview`, `JsonSchemaView`, `EventsCatalogPanel`, `EventLogPanel`, `InspectorRail`, `ComponentPaletteRail`.
 - **Tokens do DS**: `TrSpacing`, `TrBorderRadius`, `TrBreakpoints`, `TrTypography`, `TrColors`, `TrShadows` (inspecionados no pacote `trama_ui 0.1.1`).
 
 ### 2.2 O que foi auditado apenas por código (não acessível pela UI)
@@ -105,7 +107,7 @@ main.dart
     └── App (MaterialApp + TrTheme + MaterialUiCompatibilityBridge)
         └── ShowcaseShell  ← único ponto de entrada real
             ├── AppBar (título, idioma, tema, link do DS)  [some no Editor desktop]
-            ├── MigrationBanner (header)
+            ├── (sem header global na vitrine atual)
             ├── IndexedStack
             │   ├── [0] EditorTab → SchemaEditor
             │   │     ├── ComponentPaletteRail (260 / 56 recolhido)
@@ -349,7 +351,7 @@ ExamplePreviewComponents
 
 **UX-013 · Breakpoints divergentes e sem relação com o DS**
 - **Severidade:** média
-- **Onde:** `showcase_shell.dart:47` (400), `migration_banner.dart:22` (400), `preview_page.dart:41` (700), `landing_mini_demo.dart:25` e `scenario_viewer.dart:53` (720), `events_page.dart:28` (760), `src/editor/schema_editor.dart:95` (1024).
+- **Onde:** `showcase_shell.dart:47` (400), `preview_page.dart:41` (700), `landing_mini_demo.dart:25` e `scenario_viewer.dart:53` (720), `events_page.dart:28` (760), `src/editor/schema_editor.dart:95` (1024).
 - **Evidência:** `[Fato]` seis valores contra 600/900/1200 do `TrBreakpoints`.
 - **Impacto Web:** a mesma janela muda de padrão de forma diferente por aba; saltos bruscos.
 - **Impacto Mobile:** a 768 px o Editor vira "mobile" e a tela de Eventos vira "desktop de 3 painéis" ao mesmo tempo.
@@ -386,7 +388,7 @@ ExamplePreviewComponents
 
 **UX-016 · i18n parcial e mistura de idiomas**
 - **Severidade:** média
-- **Onde:** `app_strings.dart` (12 chaves) contra 27 textos fixos em PT; `properties_panel.dart:52,141,64` ("PROPERTIES", "REMOVE FROM DEVICE", "Close"); `landing_page.dart:40` ("No demos available."); `migration_banner.dart:25-26` ("Pub:"); `event_catalog.dart` e `events_page.dart` só em PT.
+- **Onde:** `app_strings.dart` (12 chaves) contra 27 textos fixos em PT; `properties_panel.dart:52,141,64` ("PROPERTIES", "REMOVE FROM DEVICE", "Close"); `landing_page.dart:40` ("No demos available."); `event_catalog.dart` e `events_page.dart` só em PT.
 - **Evidência:** `[Fato]` alternar EN/pt_BR traduz apenas AppBar/abas/landing; o conteúdo permanece em português.
 - **Impacto Web/Mobile:** usuário muda idioma e recebe UI híbrida; sensação de bug.
 - **Princípio:** consistência, previsibilidade (Nielsen #4).
@@ -481,21 +483,16 @@ ExamplePreviewComponents
 
 ---
 
-**UX-023 · Banner de migração permanente em todas as telas**
-- **Severidade:** média
-- **Onde:** `showcase_shell.dart:70` (`header: MigrationBanner()`), `migration_banner.dart:23-26`.
-- **Evidência:** `[Fato]` ocupa ~37 px em todas as telas (inclusive mobile), com URL longa em 12 px; em 360 vira `schema_build → schema_sdui` sem ação.
-- **Impacto Web/Mobile:** ruído visual e perda de altura útil em um app já denso; no dark mode fica um bloco roxo saturado (screenshot).
-- **Princípio:** hierarquia, foco (Nielsen #8 estética minimalista).
-- **Recomendação:** tornar dispensável (com persistência) ou mover para uma tela "Sobre"/changelog; manter só no Editor por uma sessão.
-- **Padrão/token:** `TrAlert`/banner com ação "Dispensar".
-- **Esforço:** baixo · **Risco:** baixo
+**UX-023 · Banner de migração permanente em todas as telas** *(resolvido: banner removido, 22/12/2026)*
+- **Severidade:** média (histórico)
+- **Evidência (auditoria original):** header global ocupava altura útil em todas as abas.
+- **Resolução:** `MigrationBanner` e config associada removidos; `TrScaffold` sem `header`.
 
 ---
 
 **UX-024 · Densidade e foco diluídos na tela de Eventos**
 - **Severidade:** média
-- **Onde:** `events_page.dart` (3 painéis + banner + AppBar + nav + barra do carrinho).
+- **Onde:** `events_page.dart` (3 painéis + nav + barra do carrinho).
 - **Evidência:** `[Fato]` screenshot 1280: quatro blocos competindo; o log vazio ocupa 26% da largura sem conteúdo; catálogo com 14 cards densos.
 - **Impacto Web:** difícil saber onde olhar; o device (protagonista) não domina.
 - **Impacto Mobile:** piora com tudo empilhado.
@@ -900,7 +897,7 @@ Essas métricas devem ser recalculadas após cada fase para comprovar a evoluç�
 | UX-020 | **A** | Ratios 26/44/30, `maxWidth` 420 e tipografia maior. O device continua limitado pela altura (proporção de smartphone). |
 | UX-021 | **A** | `compactNav` em 600 + CT-034 em 420. |
 | UX-022 | **A** | Editor desktop a partir de 600, rails colapsados por padrão até 1200. |
-| UX-023 | **A** | Banner de migração agora é dispensável (botão de fechar). |
+| UX-023 | **A** | Banner de migração removido do shell (dez/2026). |
 | UX-024 | **P** | Layout reorganizado e abas no mobile/tablet. No desktop o log ainda ocupa painel quando vazio. |
 | UX-025 | **A** | Um alvo por ação: card executa, um único botão de info (play removido). |
 | UX-026 | **A** | Log com tipografia legível, cores do tema e `RepaintBoundary` por entrada. |

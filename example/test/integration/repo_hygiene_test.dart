@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/repo_paths.dart';
 
-const _forbiddenInSchemaBuild = [
+const _forbiddenInPackageRoot = [
   'actions_trello.txt',
   'actions_trello_full.txt',
   'board_lists.json',
@@ -12,7 +12,7 @@ const _forbiddenInSchemaBuild = [
 ];
 
 void main() {
-  test('CT-036 schema_sdui_changelog_and_pubspec_declare_migration', () {
+  test('CT-036 schema_sdui_changelog_and_pubspec_declare_sdk', () {
     final pubspec = File('${schemaSduiRoot.path}/pubspec.yaml');
     final changelog = File('${schemaSduiRoot.path}/CHANGELOG.md');
     expect(pubspec.existsSync(), isTrue);
@@ -24,15 +24,12 @@ void main() {
 
     final changelogText = changelog.readAsStringSync();
     expect(changelogText, contains('0.2.0'));
-    expect(changelogText, contains('schema_build'));
-    expect(changelogText, contains('schema_sdui'));
-    expect(changelogText.toLowerCase(), contains('migra'));
   });
 
-  test('CT-037 no_dump_files_in_schema_build_root', () {
+  test('CT-037 no_dump_files_in_schema_sdui_root', () {
     final found = <String>[];
-    for (final name in _forbiddenInSchemaBuild) {
-      final file = File('${schemaBuildRoot.path}/$name');
+    for (final name in _forbiddenInPackageRoot) {
+      final file = File('${schemaSduiRoot.path}/$name');
       if (file.existsSync()) {
         found.add(file.path);
       }

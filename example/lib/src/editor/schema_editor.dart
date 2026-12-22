@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:trama_ui/trama_ui.dart';
 
+import '../../widgets/menu_lateral_one_header.dart';
 import '../../drag_and_drop/canvas_delete_fab.dart';
 import '../../drag_and_drop/editor_drag_scope.dart';
 import '../../theme/app_tokens.dart';
@@ -54,7 +55,7 @@ class _SchemaEditorState extends State<SchemaEditor> {
     super.initState();
     _editorState = widget.initialState ?? SchemaEditorState();
     _dragSession = EditorDragSession();
-    _editorState.addListener(_onStateChanged);
+    _editorState.structureChanged.addListener(_onStateChanged);
     _editorState.propertiesChanged.addListener(_onStateChanged);
   }
 
@@ -62,7 +63,7 @@ class _SchemaEditorState extends State<SchemaEditor> {
   void dispose() {
     _saveDebounce?.cancel();
     _dragSession.dispose();
-    _editorState.removeListener(_onStateChanged);
+    _editorState.structureChanged.removeListener(_onStateChanged);
     _editorState.propertiesChanged.removeListener(_onStateChanged);
     if (widget.initialState == null) {
       _editorState.dispose();
@@ -121,12 +122,7 @@ class _SchemaEditorState extends State<SchemaEditor> {
       children: [
         Expanded(
           child: Center(
-            child: RepaintBoundary(
-              child: CanvasDropZone(
-                state: _editorState,
-                child: PhonePreview(state: _editorState),
-              ),
-            ),
+            child: RepaintBoundary(child: CanvasDropZone(state: _editorState)),
           ),
         ),
         SizedBox(
@@ -140,6 +136,7 @@ class _SchemaEditorState extends State<SchemaEditor> {
   Widget _buildDesktopLayout() {
     final ds = TrTheme.of(context);
     return Scaffold(
+      backgroundColor: ds.colors.background,
       body: Row(
         children: [
           ComponentPaletteRail(
@@ -164,8 +161,10 @@ class _SchemaEditorState extends State<SchemaEditor> {
   }
 
   Widget _buildMobileLayout() {
+    final ds = TrTheme.of(context);
     return Scaffold(
       key: _scaffoldKey,
+      backgroundColor: ds.colors.background,
       drawer: Drawer(
         width: ComponentPaletteRail.width,
         child: SafeArea(
@@ -177,6 +176,7 @@ class _SchemaEditorState extends State<SchemaEditor> {
                   child: WidgetPalette(state: _editorState),
                 ),
               ),
+              const MenuLateralOneFooter(),
             ],
           ),
         ),

@@ -1,6 +1,6 @@
 import 'package:example/app.dart';
 import 'package:example/components/custom_app_schema.dart';
-import 'package:flutter/material.dart' as fm show Theme;
+import 'package:flutter/material.dart' as fm;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,9 +38,21 @@ const _shellTabLabels = ['Editor', 'Eventos', 'Preview'];
 Future<void> openShellTab(WidgetTester tester, int tabIndex) async {
   final bar = find.byType(TrBottomNavigationBar);
   if (bar.evaluate().isNotEmpty) {
-    await tester.tap(
-      find.descendant(of: bar, matching: find.text(_shellTabLabels[tabIndex])),
+    final labelFinder = find.descendant(
+      of: bar,
+      matching: find.text(_shellTabLabels[tabIndex]),
     );
+    if (labelFinder.evaluate().isNotEmpty) {
+      await tester.tap(labelFinder);
+    } else {
+      final tabs = find.descendant(
+        of: bar,
+        matching: find.byWidgetPredicate(
+          (w) => w.runtimeType.toString().contains('InkWell'),
+        ),
+      );
+      await tester.tap(tabs.at(tabIndex));
+    }
   } else {
     final destinations = find.byType(NavigationDestination);
     if (destinations.evaluate().isNotEmpty) {
@@ -65,14 +77,23 @@ Future<void> pumpThemedWidget(
   ProviderContainer? container,
 }) async {
   _setViewSize(tester, surfaceSize);
+  GoogleFonts.config.allowRuntimeFetching = false;
 
-  final app = MaterialApp(
-    theme: ThemeData(brightness: Brightness.light, useMaterial3: true),
-    builder: (context, _) => fm.Theme(
+  final app = fm.MaterialApp(
+    theme: fm.ThemeData(brightness: Brightness.light, useMaterial3: true),
+    supportedLocales: const [Locale('pt', 'BR'), Locale('en')],
+    localizationsDelegates: [
+      TrLocalizations.delegate,
+      ...GlobalMaterialLocalizations.delegates,
+    ],
+    builder: (context, navChild) => fm.Theme(
+      // ignore: deprecated_member_use — injeção TrTheme via API Flutter legada
       data: EditorialPapelTheme.light,
-      child: MaterialUiCompatibilityBridge(child: child),
+      child: MaterialUiCompatibilityBridge(
+        child: navChild ?? const fm.SizedBox.shrink(),
+      ),
     ),
-    home: Scaffold(body: child),
+    home: fm.Scaffold(body: child),
   );
 
   await tester.pumpWidget(

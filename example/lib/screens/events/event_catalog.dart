@@ -253,17 +253,20 @@ List<EventCatalogGroup> buildEventCatalog() {
         ),
         EventCatalogEntry(
           id: 'trigger_global',
-          label: 'Global Refresh',
+          label: 'Global Refresh (stress)',
           codeName: 'SchemaUpdateEvent.all()',
           icon: Icons.public,
-          description: 'Rebuild global de todos os componentes.',
+          description:
+              'Rebuild global — stress test didático (O(N) nós). Evite em produção '
+              'com árvores grandes.',
           whatItDoes:
-              'Reconstrói todos os componentes montados do device. Útil para '
-              'validar que nenhum nó quebra ao rebuildar.',
+              'Reconstrói todos os componentes montados (custo linear no número '
+              'de nós). Use na demo para validar robustez; em apps reais prefira '
+              'updates por id ou push direcionado.',
           howToUse:
               'Clique para disparar. Em código: '
               'SchemaComponentController.dispatchUpdate('
-              'SchemaUpdateEvent.all()).',
+              'SchemaUpdateEvent.all()) — apenas em telas pequenas ou manutenção.',
           where: [
             _catalogFile,
             'schema_sdui: lib/src/schema/schema_events.dart '

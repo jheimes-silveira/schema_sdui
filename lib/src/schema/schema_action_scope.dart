@@ -14,9 +14,12 @@ class SchemaActionScope extends InheritedWidget {
 
   final SchemaActionBus bus;
 
+  static SchemaActionScope? maybeOf(BuildContext context) {
+    return context.getInheritedWidgetOfExactType<SchemaActionScope>();
+  }
+
   static SchemaActionBus of(BuildContext context) {
-    final scope = context
-        .dependOnInheritedWidgetOfExactType<SchemaActionScope>();
+    final scope = maybeOf(context);
     if (scope == null) {
       return _NullSchemaActionBus();
     }

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:trama_ui/trama_ui.dart';
 
 import '../../../theme/app_tokens.dart';
+import '../../../widgets/editorial/editorial_section_header.dart';
 import '../../../widgets/menu_lateral_one_header.dart';
 import '../palette_help.dart';
 import '../schema_editor_state.dart';
@@ -55,37 +56,67 @@ class ComponentPaletteRail extends StatelessWidget {
   }
 
   Widget _buildContent(BuildContext context) {
+    final ds = TrTheme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (collapsed)
           MenuLateralOneHeader(
             compact: true,
+            minimal: true,
             trailing: IconButton(
               tooltip: expandTooltip,
               icon: const Icon(Icons.chevron_right),
               onPressed: onToggle,
             ),
-          )
-        else ...[
-          const MenuLateralOneHeader(subtitle: 'Menu 1 · Design System'),
-          _RailHeader(
-            icon: Icons.widgets_outlined,
-            title: 'Componentes',
-            subtitle: 'Menu 1 · arraste para montar',
-            color: TrTheme.of(context).colors.primary,
-            onInfo: () => showPaletteHelpDialog(context),
-            onToggle: onToggle,
-            toggleTooltip: collapseTooltip,
-            toggleIcon: Icons.chevron_left,
           ),
-        ],
         Expanded(
           child: SingleChildScrollView(
             padding: EdgeInsets.only(bottom: collapsed ? 0 : 12),
-            child: WidgetPalette(state: state, collapsed: collapsed),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (!collapsed) ...[
+                  const MenuLateralOneHeader(
+                    subtitle: 'Menu 1 · arraste componentes para o device',
+                  ),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(color: ds.colors.outlineVariant),
+                      ),
+                    ),
+                    child: EditorialSectionHeader(
+                      eyebrow: '* COMPONENTES',
+                      titleBefore: 'Componentes',
+                      subtitle: 'Menu 1 · arraste para montar',
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            tooltip: 'Como montar a tela',
+                            icon: const Icon(Icons.info_outline),
+                            color: ds.colors.onSurfaceVariant,
+                            onPressed: () => showPaletteHelpDialog(context),
+                          ),
+                          if (onToggle != null)
+                            IconButton(
+                              tooltip: collapseTooltip,
+                              icon: const Icon(Icons.chevron_left),
+                              color: ds.colors.onSurfaceVariant,
+                              onPressed: onToggle,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+                WidgetPalette(state: state, collapsed: collapsed),
+              ],
+            ),
           ),
         ),
+        MenuLateralOneFooter(compact: collapsed),
       ],
     );
   }
@@ -112,84 +143,6 @@ class PaletteDrawerHeader extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _RailHeader extends StatelessWidget {
-  const _RailHeader({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.color,
-    required this.onInfo,
-    this.onToggle,
-    this.toggleTooltip,
-    this.toggleIcon,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final Color color;
-  final VoidCallback onInfo;
-  final VoidCallback? onToggle;
-  final String? toggleTooltip;
-  final IconData? toggleIcon;
-
-  @override
-  Widget build(BuildContext context) {
-    final ds = TrTheme.of(context);
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 0, 12),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: ds.colors.outlineVariant)),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: color, size: 22),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: color,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: ds.colors.onSurfaceVariant,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          IconButton(
-            tooltip: 'Como montar a tela',
-            icon: const Icon(Icons.info_outline),
-            color: color,
-            onPressed: onInfo,
-          ),
-          if (onToggle != null)
-            IconButton(
-              tooltip: toggleTooltip ?? 'Recolher painel',
-              icon: Icon(toggleIcon ?? Icons.chevron_left),
-              color: ds.colors.onSurfaceVariant,
-              onPressed: onToggle,
-            ),
-        ],
-      ),
     );
   }
 }

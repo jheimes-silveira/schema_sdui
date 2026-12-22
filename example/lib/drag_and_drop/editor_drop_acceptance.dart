@@ -83,6 +83,10 @@ class EditorDropAcceptance {
 
   static const _probeSize = Size(360, 640);
 
+  static const _layoutProbeCacheMax = 48;
+
+  static final Map<String, EditorDropRejected?> _layoutProbeCache = {};
+
   /// Checagem síncrona para [DragTarget.onWillAcceptWithDetails].
   static bool willAcceptPaletteDrop(
     SchemaEditorState state,
@@ -225,10 +229,29 @@ class EditorDropAcceptance {
             'Não foi possível preparar o componente para o canvas.',
           );
         }
-        final layoutError = await _probeLayoutMount(context, probe);
+        final layoutKey =
+            '${state.structureRevision}|r|$nodeId|$insertIndex|${parentId ?? "root"}';
+        final layoutError =
+            await _probeLayoutMountCached(context, probe, layoutKey);
         if (layoutError != null) return layoutError;
         return const EditorDropAccepted();
     }
+  }
+
+  static Future<EditorDropRejected?> _probeLayoutMountCached(
+    BuildContext context,
+    SchemaEditorState probeState,
+    String cacheKey,
+  ) async {
+    if (_layoutProbeCache.containsKey(cacheKey)) {
+      return _layoutProbeCache[cacheKey];
+    }
+    final result = await _probeLayoutMount(context, probeState);
+    if (_layoutProbeCache.length >= _layoutProbeCacheMax) {
+      _layoutProbeCache.remove(_layoutProbeCache.keys.first);
+    }
+    _layoutProbeCache[cacheKey] = result;
+    return result;
   }
 
   /// Valida estrutura e faz um frame offscreen para detectar erro de layout.
@@ -265,7 +288,9 @@ class EditorDropAcceptance {
       );
     }
 
-    final layoutError = await _probeLayoutMount(context, probe);
+    final layoutKey =
+        '${state.structureRevision}|p|$componentType|$insertIndex|${parentId ?? "root"}';
+    final layoutError = await _probeLayoutMountCached(context, probe, layoutKey);
     if (layoutError != null) return layoutError;
     return const EditorDropAccepted();
   }

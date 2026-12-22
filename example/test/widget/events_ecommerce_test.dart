@@ -92,6 +92,7 @@ void main() {
       );
 
       expect(find.text('Flux Store'), findsOneWidget);
+      await _scrollDeviceTo(tester, find.text('Fone UltraSound Pro'));
       expect(find.text('Fone UltraSound Pro'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -104,6 +105,10 @@ void main() {
         surfaceSize: const Size(420, 800),
       );
 
+      await _scrollDeviceTo(
+        tester,
+        find.byKey(const ValueKey('add-headphones')),
+      );
       final labels = tester
           .widgetList<Semantics>(find.byType(Semantics))
           .map((s) => s.properties.label)

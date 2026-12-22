@@ -5,23 +5,13 @@ import 'package:schema_sdui/schema_sdui.dart';
 import 'package:trama_ui/trama_ui.dart';
 
 import '../screens/events/store_money.dart';
+import '../theme/editorial_store_palette.dart';
+import '../widgets/editorial/editorial_media_frame.dart';
 
 /// Componentes de negócio da loja de demonstração da tela de Eventos.
 ///
-/// A loja dentro do device é intencionalmente um "storefront" claro, com
-/// paleta própria de e-commerce (contraste validado sobre branco). O chrome
-/// do app (painéis, rails, shell) é que segue o tema claro/escuro do Design
-/// System.
-
-// Paleta da loja (contraste AA sobre branco nos textos).
-const Color _ink = Color(0xFF1B1B2F);
-const Color _muted = Color(0xFF5B6270);
-const Color _brand = Color(0xFF4C46BE);
-const Color _accent = Color(0xFFB23A00);
-const Color _line = Color(0xFFE8E8F2);
-const Color _success = Color(0xFF1B5E20);
-const Color _danger = Color(0xFFB3261E);
-const Color _star = Color(0xFFB45309);
+/// A loja no device usa [EditorialStorePalette] — mesma identidade editorial
+/// (papel, tinta, marca-texto, magenta pontual) com leitura de e-commerce.
 
 /// Área mínima de toque (WCAG 2.5.8 + Material).
 const double _touchTarget = 44;
@@ -45,49 +35,8 @@ Map<String, dynamic> _props(WidgetNode node, Object? data) {
 /// Formata em pt-BR: `R$ 1.234,56`.
 String _money(num value) => formatBrl(value);
 
-Widget _productImage(
-  BuildContext context,
-  String? path, {
-  double size = 78,
-  double radius = 14,
-}) {
-  final cacheWidth = (size * MediaQuery.devicePixelRatioOf(context)).round();
-  return ClipRRect(
-    borderRadius: BorderRadius.circular(radius),
-    child: Image.asset(
-      path ?? '',
-      width: size,
-      height: size,
-      fit: BoxFit.cover,
-      cacheWidth: cacheWidth,
-      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-        if (wasSynchronouslyLoaded || frame != null) return child;
-        // Estado de carregamento do asset com o skeleton do Design System.
-        return TrSkeleton(
-          child: Container(
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              color: Colors.grey.shade300,
-              borderRadius: BorderRadius.circular(radius),
-            ),
-          ),
-        );
-      },
-      errorBuilder: (_, _, _) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: _brand.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(radius),
-        ),
-        child: const Icon(Icons.shopping_bag_outlined, color: _brand),
-      ),
-    ),
-  );
-}
-
-Widget _stars(double rating) {
+Widget _stars(BuildContext context, double rating) {
+  final store = context.storePalette;
   final filled = rating.round().clamp(0, 5);
   return Row(
     mainAxisSize: MainAxisSize.min,
@@ -96,12 +45,12 @@ Widget _stars(double rating) {
         Icon(
           i < filled ? Icons.star_rounded : Icons.star_border_rounded,
           size: 11,
-          color: _star,
+          color: store.star,
         ),
       const SizedBox(width: 3),
       Text(
         rating.toStringAsFixed(1),
-        style: const TextStyle(fontSize: 11, color: _muted),
+        style: store.ds.typography.labelSmall.copyWith(color: store.muted),
       ),
     ],
   );
@@ -133,49 +82,56 @@ class StoreHeroComponent extends ComponentDefinition {
 
   @override
   ComponentBuilder get builder => (context, node, children, {data}) {
+    final store = context.storePalette;
     final p = _props(node, data);
     final cartCount = (p['cartCount'] as num?)?.toInt() ?? 0;
-    final titleColor = _hexColor(p['titleColor'], Colors.white);
-    final accent = _hexColor(p['accent'], _accent);
+    final titleColor = _hexColor(p['titleColor'], store.paper);
+    final accent = _hexColor(p['accent'], store.highlight);
     final bus = SchemaActionScope.of(context);
-    // Cresce um pouco com texto ampliado, sem estourar o layout.
-    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.35);
+    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
+    final compactHero = scale > 1.35;
+    final heroHeight = (188.0 * scale).clamp(188.0, 300.0);
+    final cacheWidth =
+        (MediaQuery.sizeOf(context).width *
+                MediaQuery.devicePixelRatioOf(context))
+            .round()
+            .clamp(320, 1200);
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: SizedBox(
-        height: 162 * scale,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset(
-              p['heroImage']?.toString() ?? '',
-              fit: BoxFit.cover,
-              frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-                if (wasSynchronouslyLoaded || frame != null) return child;
-                return TrSkeleton(
-                  child: Container(color: Colors.grey.shade300),
-                );
-              },
-              errorBuilder: (_, _, _) => const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Color(0xFF4C46BE), Color(0xFF9B46C8)],
-                  ),
+    return EditorialMediaFrame(
+      height: heroHeight,
+      borderRadius: store.radiusLg,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            p['heroImage']?.toString() ?? '',
+            fit: BoxFit.cover,
+            width: double.infinity,
+            height: heroHeight,
+            cacheWidth: cacheWidth,
+            frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+              if (wasSynchronouslyLoaded || frame != null) return child;
+              return TrSkeleton(child: ColoredBox(color: store.line));
+            },
+            errorBuilder: (_, _, _) => DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [store.ink, store.paper],
                 ),
               ),
             ),
-            const DecoratedBox(
+          ),
+            DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: [Color(0x88000000), Color(0x11000000)],
+                  begin: Alignment.bottomLeft,
+                  end: Alignment.topRight,
+                  colors: [store.heroScrim, store.heroScrimLight],
                 ),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+              padding: const EdgeInsets.fromLTRB(16, 14, 14, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -193,18 +149,21 @@ class StoreHeroComponent extends ComponentDefinition {
                                   ),
                                   decoration: BoxDecoration(
                                     color: accent,
-                                    borderRadius: BorderRadius.circular(20),
+                                    borderRadius: store.radiusSm,
+                                    border: Border.all(
+                                      color: store.ink,
+                                      width: store.borderWidth,
+                                    ),
                                   ),
                                   child: Text(
                                     p['badge'].toString(),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 0.6,
-                                      color: Colors.white,
-                                    ),
+                                    style: store.ds.typography.labelSmall
+                                        .copyWith(
+                                          letterSpacing: 0.6,
+                                          color: store.onHighlight,
+                                        ),
                                   ),
                                 ),
                         ),
@@ -214,11 +173,17 @@ class StoreHeroComponent extends ComponentDefinition {
                         button: true,
                         label: 'Carrinho, $cartCount itens',
                         child: Material(
-                          color: Colors.white.withValues(alpha: 0.24),
-                          borderRadius: BorderRadius.circular(20),
+                          color: store.highlight,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: store.radiusSm,
+                            side: BorderSide(
+                              color: store.ink,
+                              width: store.borderWidth,
+                            ),
+                          ),
                           child: InkWell(
-                            borderRadius: BorderRadius.circular(20),
-                            focusColor: Colors.white.withValues(alpha: 0.25),
+                            borderRadius: store.radiusSm,
+                            focusColor: store.highlight.withValues(alpha: 0.7),
                             onTap: () => bus.emit(node, 'open_cart', {
                               'count': cartCount,
                             }),
@@ -235,11 +200,11 @@ class StoreHeroComponent extends ComponentDefinition {
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const ExcludeSemantics(
+                                    ExcludeSemantics(
                                       child: Icon(
                                         Icons.shopping_bag_outlined,
                                         size: 16,
-                                        color: Colors.white,
+                                        color: store.onHighlight,
                                       ),
                                     ),
                                     const SizedBox(width: 5),
@@ -247,11 +212,8 @@ class StoreHeroComponent extends ComponentDefinition {
                                       child: Text(
                                         '$cartCount',
                                         key: const ValueKey('cart-badge'),
-                                        style: const TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w800,
-                                          color: Colors.white,
-                                        ),
+                                        style: store.ds.typography.labelMedium
+                                            .copyWith(color: store.onHighlight),
                                       ),
                                     ),
                                   ],
@@ -266,59 +228,60 @@ class StoreHeroComponent extends ComponentDefinition {
                   const Spacer(),
                   Text(
                     p['storeName']?.toString() ?? 'Minha Loja',
-                    maxLines: 1,
+                    maxLines: compactHero ? 1 : 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -0.4,
+                    style: store.storeName.copyWith(
                       color: titleColor,
+                      height: 1.1,
                     ),
                   ),
                   if (p['tagline'] != null)
                     Text(
                       p['tagline'].toString(),
-                      maxLines: 1,
+                      maxLines: compactHero ? 1 : 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: titleColor.withValues(alpha: 0.9),
+                      style: store.ds.typography.bodySmall.copyWith(
+                        color: titleColor.withValues(alpha: 0.92),
                       ),
                     ),
-                  const SizedBox(height: 8),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Row(
+                  if (!compactHero) ...[
+                    SizedBox(height: store.ds.spacing.xs),
+                    Wrap(
+                      spacing: store.ds.spacing.sm,
+                      runSpacing: store.ds.spacing.xxs,
                       children: [
                         _heroPerk(
+                          context,
                           Icons.local_shipping_outlined,
                           'Frete grátis',
                         ),
-                        const SizedBox(width: 12),
-                        _heroPerk(Icons.credit_card, 'Até 12x'),
-                        const SizedBox(width: 12),
-                        _heroPerk(Icons.verified_outlined, 'Compra segura'),
+                        _heroPerk(context, Icons.credit_card, 'Até 12x'),
+                        _heroPerk(
+                          context,
+                          Icons.verified_outlined,
+                          'Compra segura',
+                        ),
                       ],
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
-          ],
-        ),
+        ],
       ),
     );
   };
 }
 
-Widget _heroPerk(IconData icon, String label) {
+Widget _heroPerk(BuildContext context, IconData icon, String label) {
+  final store = context.storePalette;
+  final color = store.paper.withValues(alpha: 0.9);
   return Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Icon(icon, size: 12, color: Colors.white70),
+      Icon(icon, size: 12, color: color),
       const SizedBox(width: 3),
-      Text(label, style: const TextStyle(fontSize: 11, color: Colors.white70)),
+      Text(label, style: store.ds.typography.labelSmall.copyWith(color: color)),
     ],
   );
 }
@@ -345,6 +308,7 @@ class SectionTitleComponent extends ComponentDefinition {
 
   @override
   ComponentBuilder get builder => (context, node, children, {data}) {
+    final store = context.storePalette;
     final p = _props(node, data);
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
@@ -359,17 +323,15 @@ class SectionTitleComponent extends ComponentDefinition {
                   header: true,
                   child: Text(
                     p['title']?.toString() ?? 'Seção',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: _ink,
-                    ),
+                    style: store.sectionTitle.copyWith(color: store.ink),
                   ),
                 ),
                 if ((p['subtitle']?.toString() ?? '').isNotEmpty)
                   Text(
                     p['subtitle'].toString(),
-                    style: const TextStyle(fontSize: 12, color: _muted),
+                    style: store.ds.typography.bodySmall.copyWith(
+                      color: store.muted,
+                    ),
                   ),
               ],
             ),
@@ -378,15 +340,14 @@ class SectionTitleComponent extends ComponentDefinition {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: _brand.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(20),
+                color: store.highlight,
+                borderRadius: store.radiusSm,
+                border: Border.all(color: store.ink, width: store.borderWidth),
               ),
               child: Text(
                 p['badge'].toString(),
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: _brand,
+                style: store.ds.typography.labelSmall.copyWith(
+                  color: store.onHighlight,
                 ),
               ),
             ),
@@ -451,6 +412,7 @@ class ProductCardComponent extends ComponentDefinition {
 
   @override
   ComponentBuilder get builder => (context, node, children, {data}) {
+    final store = context.storePalette;
     final p = _props(node, data);
     final productId = p['productId']?.toString() ?? node.id;
     final productName = p['name']?.toString() ?? 'Produto';
@@ -461,18 +423,11 @@ class ProductCardComponent extends ComponentDefinition {
     final bus = SchemaActionScope.of(context);
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.all(store.ds.spacing.sm),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _line),
-        boxShadow: [
-          BoxShadow(
-            color: _ink.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: store.surface,
+        borderRadius: store.radiusMd,
+        border: Border.all(color: store.line, width: store.borderWidth),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -480,11 +435,11 @@ class ProductCardComponent extends ComponentDefinition {
           Stack(
             clipBehavior: Clip.none,
             children: [
-              _productImage(
+              EditorialMediaFrame.asset(
                 context,
-                p['image']?.toString(),
+                path: p['image']?.toString() ?? '',
                 size: 64,
-                radius: 12,
+                mediaSize: EditorialMediaSize.product,
               ),
               if (badge != null)
                 Positioned(
@@ -496,15 +451,21 @@ class ProductCardComponent extends ComponentDefinition {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: _accent,
-                      borderRadius: BorderRadius.circular(8),
+                      color: badge.contains('%')
+                          ? store.highlight
+                          : store.promo,
+                      borderRadius: store.radiusSm,
+                      border: Border.all(
+                        color: store.ink,
+                        width: store.borderWidth,
+                      ),
                     ),
                     child: Text(
                       badge,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
+                      style: store.ds.typography.labelSmall.copyWith(
+                        color: badge.contains('%')
+                            ? store.onHighlight
+                            : store.onPrimary,
                       ),
                     ),
                   ),
@@ -520,26 +481,19 @@ class ProductCardComponent extends ComponentDefinition {
                   (p['category']?.toString() ?? 'Geral').toUpperCase(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.5,
-                    color: _brand,
-                  ),
+                  style: store.eyebrow.copyWith(color: store.muted),
                 ),
                 Text(
                   productName,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
+                  style: store.ds.typography.titleSmall.copyWith(
                     height: 1.12,
-                    color: _ink,
+                    color: store.ink,
                   ),
                 ),
                 const SizedBox(height: 2),
-                _stars(rating),
+                _stars(context, rating),
                 const SizedBox(height: 4),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
@@ -553,10 +507,9 @@ class ProductCardComponent extends ComponentDefinition {
                             alignment: Alignment.centerLeft,
                             child: Text(
                               _money(price),
-                              style: const TextStyle(
-                                fontSize: 15,
+                              style: store.ds.typography.titleMedium.copyWith(
                                 fontWeight: FontWeight.w900,
-                                color: _ink,
+                                color: store.ink,
                               ),
                             ),
                           ),
@@ -565,9 +518,8 @@ class ProductCardComponent extends ComponentDefinition {
                               _money(oldPrice),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: _muted,
+                              style: store.ds.typography.labelSmall.copyWith(
+                                color: store.muted,
                                 decoration: TextDecoration.lineThrough,
                               ),
                             ),
@@ -606,6 +558,7 @@ class _AddButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final store = context.storePalette;
     return SizedBox(
       width: _touchTarget,
       height: _touchTarget,
@@ -616,20 +569,24 @@ class _AddButton extends StatelessWidget {
           label: label,
           child: InkWell(
             customBorder: const CircleBorder(),
-            focusColor: _brand.withValues(alpha: 0.2),
+            focusColor: store.highlight.withValues(alpha: 0.45),
             onTap: onPressed,
             child: Center(
               child: Container(
                 width: 32,
                 height: 32,
-                decoration: const BoxDecoration(
-                  color: _brand,
+                decoration: BoxDecoration(
+                  color: store.primary,
                   shape: BoxShape.circle,
+                  border: Border.all(
+                    color: store.ink,
+                    width: store.borderWidth,
+                  ),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.add_shopping_cart,
                   size: 17,
-                  color: Colors.white,
+                  color: store.onPrimary,
                 ),
               ),
             ),
@@ -684,6 +641,7 @@ class CartSummaryComponent extends ComponentDefinition {
 
   @override
   ComponentBuilder get builder => (context, node, children, {data}) {
+    final store = context.storePalette;
     final p = _props(node, data);
     final items = p['items'] is List ? p['items'] as List : const [];
     final count = (p['count'] as num?)?.toInt() ?? 0;
@@ -696,9 +654,9 @@ class CartSummaryComponent extends ComponentDefinition {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _line),
+        color: store.surface,
+        borderRadius: store.radiusLg,
+        border: Border.all(color: store.line, width: store.borderWidth),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -707,17 +665,15 @@ class CartSummaryComponent extends ComponentDefinition {
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
             child: Row(
               children: [
-                const Icon(Icons.shopping_cart_outlined, size: 17, color: _ink),
+                Icon(Icons.shopping_cart_outlined, size: 17, color: store.ink),
                 const SizedBox(width: 6),
-                const Expanded(
+                Expanded(
                   child: Text(
                     'Carrinho',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                      color: _ink,
+                    style: store.ds.typography.titleSmall.copyWith(
+                      color: store.ink,
                     ),
                   ),
                 ),
@@ -727,25 +683,27 @@ class CartSummaryComponent extends ComponentDefinition {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: _brand.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(20),
+                    color: store.highlight,
+                    borderRadius: store.radiusSm,
+                    border: Border.all(
+                      color: store.ink,
+                      width: store.borderWidth,
+                    ),
                   ),
                   child: Text(
                     '$count item(ns)',
                     key: const ValueKey('cart-count'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: _brand,
+                    style: store.ds.typography.labelSmall.copyWith(
+                      color: store.onHighlight,
                     ),
                   ),
                 ),
               ],
             ),
           ),
-          const Divider(height: 1, color: _line),
+          Divider(height: 1, color: store.line),
           if (items.isEmpty)
             Padding(
               key: const ValueKey('cart-empty'),
@@ -755,20 +713,21 @@ class CartSummaryComponent extends ComponentDefinition {
                   Icon(
                     Icons.remove_shopping_cart_outlined,
                     size: 32,
-                    color: _muted.withValues(alpha: 0.7),
+                    color: store.muted.withValues(alpha: 0.7),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  Text(
                     'Seu carrinho está vazio',
-                    style: TextStyle(
-                      fontSize: 13.5,
+                    style: store.ds.typography.bodyMedium.copyWith(
                       fontWeight: FontWeight.w700,
-                      color: _ink,
+                      color: store.ink,
                     ),
                   ),
-                  const Text(
+                  Text(
                     'Toque no + de um produto acima.',
-                    style: TextStyle(fontSize: 11.5, color: _muted),
+                    style: store.ds.typography.bodySmall.copyWith(
+                      color: store.muted,
+                    ),
                   ),
                 ],
               ),
@@ -777,32 +736,32 @@ class CartSummaryComponent extends ComponentDefinition {
             for (final raw in items)
               if (raw is Map<String, dynamic>)
                 _CartRow(item: raw, node: node, bus: bus),
-            const Divider(height: 1, color: _line),
+            Divider(height: 1, color: store.line),
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
               child: Column(
                 children: [
-                  _totalRow('Subtotal', _money(subtotal)),
+                  _totalRow(context, 'Subtotal', _money(subtotal)),
                   if (discount > 0)
                     _totalRow(
+                      context,
                       'Desconto (${discountPercent.toStringAsFixed(0)}%)',
                       '- ${_money(discount)}',
-                      color: _success,
+                      color: store.success,
                     ),
                   _totalRow(
+                    context,
                     'Frete',
                     shipping == 0 ? 'Grátis' : _money(shipping),
-                    color: shipping == 0 ? _success : _muted,
+                    color: shipping == 0 ? store.success : store.muted,
                   ),
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      const Text(
+                      Text(
                         'Total',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          color: _ink,
+                        style: store.ds.typography.titleSmall.copyWith(
+                          color: store.ink,
                         ),
                       ),
                       const Spacer(),
@@ -813,10 +772,9 @@ class CartSummaryComponent extends ComponentDefinition {
                           child: Text(
                             _money(total),
                             key: const ValueKey('cart-total'),
-                            style: const TextStyle(
-                              fontSize: 17,
+                            style: store.ds.typography.titleMedium.copyWith(
                               fontWeight: FontWeight.w900,
-                              color: _ink,
+                              color: store.ink,
                             ),
                           ),
                         ),
@@ -831,35 +789,44 @@ class CartSummaryComponent extends ComponentDefinition {
             padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
             child: Column(
               children: [
-                FilledButton.icon(
-                  key: const ValueKey('checkout-button'),
-                  onPressed: items.isEmpty
-                      ? null
-                      : () => bus.emit(node, 'checkout', {
-                          'total': total,
-                          'count': count,
-                        }),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: _brand,
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size(double.infinity, 44),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    key: const ValueKey('checkout-button'),
+                    onPressed: items.isEmpty
+                        ? null
+                        : () => bus.emit(node, 'checkout', {
+                            'total': total,
+                            'count': count,
+                          }),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: store.primary,
+                      foregroundColor: store.onPrimary,
+                      minimumSize: const Size(double.infinity, _touchTarget),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: store.radiusMd,
+                        side: BorderSide(
+                          color: store.ink,
+                          width: store.borderWidth,
+                        ),
+                      ),
                     ),
-                  ),
-                  icon: const Icon(Icons.lock_outline, size: 16),
-                  label: const Text(
-                    'Finalizar compra',
-                    style: TextStyle(fontSize: 13),
+                    icon: const Icon(Icons.lock_outline, size: 16),
+                    label: Text(
+                      'Finalizar compra',
+                      style: store.ds.typography.labelLarge,
+                    ),
                   ),
                 ),
                 if (items.isNotEmpty)
                   TextButton(
                     key: const ValueKey('clear-cart-button'),
                     onPressed: () => bus.emit(node, 'clear_cart', {}),
-                    child: const Text(
+                    child: Text(
                       'Limpar carrinho',
-                      style: TextStyle(fontSize: 11.5, color: _muted),
+                      style: store.ds.typography.bodySmall.copyWith(
+                        color: store.muted,
+                      ),
                     ),
                   ),
               ],
@@ -871,19 +838,28 @@ class CartSummaryComponent extends ComponentDefinition {
   };
 }
 
-Widget _totalRow(String label, String value, {Color color = _muted}) {
+Widget _totalRow(
+  BuildContext context,
+  String label,
+  String value, {
+  Color? color,
+}) {
+  final store = context.storePalette;
+  final resolved = color ?? store.muted;
   return Padding(
     padding: const EdgeInsets.symmetric(vertical: 1.5),
     child: Row(
       children: [
-        Text(label, style: TextStyle(fontSize: 11.5, color: color)),
+        Text(
+          label,
+          style: store.ds.typography.bodySmall.copyWith(color: resolved),
+        ),
         const Spacer(),
         Text(
           value,
-          style: TextStyle(
-            fontSize: 11.5,
+          style: store.ds.typography.bodySmall.copyWith(
             fontWeight: FontWeight.w600,
-            color: color,
+            color: resolved,
           ),
         ),
       ],
@@ -900,6 +876,7 @@ class _CartRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final store = context.storePalette;
     final id = item['id']?.toString() ?? '';
     final quantity = (item['quantity'] as num?)?.toInt() ?? 1;
     final subtotal = (item['subtotal'] as num?)?.toDouble() ?? 0;
@@ -911,11 +888,11 @@ class _CartRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _productImage(
+          EditorialMediaFrame.asset(
             context,
-            item['image']?.toString(),
+            path: item['image']?.toString() ?? '',
             size: 36,
-            radius: 8,
+            mediaSize: EditorialMediaSize.thumbnail,
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -929,10 +906,9 @@ class _CartRow extends StatelessWidget {
                         item['name']?.toString() ?? 'Produto',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12.5,
+                        style: store.ds.typography.bodyMedium.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: _ink,
+                          color: store.ink,
                         ),
                       ),
                     ),
@@ -940,7 +916,7 @@ class _CartRow extends StatelessWidget {
                       key: ValueKey('remove-$id'),
                       icon: Icons.delete_outline,
                       tooltip: 'Remover do carrinho',
-                      color: _danger,
+                      color: store.danger,
                       onTap: () =>
                           bus.emit(node, 'remove_from_cart', {'id': id}),
                     ),
@@ -948,7 +924,9 @@ class _CartRow extends StatelessWidget {
                 ),
                 Text(
                   '${_money(price)} / un.',
-                  style: const TextStyle(fontSize: 11, color: _muted),
+                  style: store.ds.typography.labelSmall.copyWith(
+                    color: store.muted,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Row(
@@ -970,10 +948,9 @@ class _CartRow extends StatelessWidget {
                           alignment: Alignment.centerRight,
                           child: Text(
                             _money(subtotal),
-                            style: const TextStyle(
-                              fontSize: 12.5,
+                            style: store.ds.typography.bodyMedium.copyWith(
                               fontWeight: FontWeight.w800,
-                              color: _ink,
+                              color: store.ink,
                             ),
                           ),
                         ),
@@ -1005,10 +982,11 @@ class _QtyStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final store = context.storePalette;
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: _line),
-        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: store.line, width: store.borderWidth),
+        borderRadius: store.radiusSm,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1021,7 +999,7 @@ class _QtyStepper extends StatelessWidget {
           ),
           Text(
             '$quantity',
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            style: store.ds.typography.labelMedium.copyWith(color: store.ink),
           ),
           _QtyButton(
             key: ValueKey('inc-$id'),
@@ -1042,16 +1020,17 @@ class _QtyButton extends StatelessWidget {
     required this.icon,
     required this.onTap,
     required this.tooltip,
-    this.color = _ink,
+    this.color,
   });
 
   final IconData icon;
   final VoidCallback onTap;
   final String tooltip;
-  final Color color;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
+    final store = context.storePalette;
     return IconButton(
       tooltip: tooltip,
       onPressed: onTap,
@@ -1059,7 +1038,7 @@ class _QtyButton extends StatelessWidget {
       visualDensity: VisualDensity.compact,
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-      icon: Icon(icon, color: color),
+      icon: Icon(icon, color: color ?? store.ink),
     );
   }
 }

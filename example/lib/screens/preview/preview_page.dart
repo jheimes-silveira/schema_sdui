@@ -8,6 +8,7 @@ import '../../state/editor_schema.dart';
 import '../../state/shell_navigation.dart';
 import '../../shell/shell_destination.dart';
 import '../../theme/app_tokens.dart';
+import '../../widgets/editorial/editorial_section_header.dart';
 import '../../widgets/json_schema_view.dart';
 
 /// Preview do schema montado no Editor: device à esquerda e JSON gerado à
@@ -17,43 +18,46 @@ class PreviewPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final schema = ref.watch(editorSchemaProvider);
+    final snapshot = ref.watch(editorSchemaProvider);
+    final ds = TrTheme.of(context);
 
-    if (schema == null) {
-      return _EmptyPreview(
-        onOpenEditor: () {
-          ref
-              .read(shellDestinationProvider.notifier)
-              .select(ShellDestination.editor);
-        },
+    if (snapshot == null) {
+      return ColoredBox(
+        color: ds.colors.background,
+        child: _EmptyPreview(
+          onOpenEditor: () {
+            ref
+                .read(shellDestinationProvider.notifier)
+                .select(ShellDestination.editor);
+          },
+        ),
       );
     }
 
-    final configMap = schema['config'] as Map<String, dynamic>? ?? const {};
-    final rootNodesJson = schema['rootNodes'] as List<dynamic>? ?? const [];
-    final config = SchemaConfig.fromJson(configMap);
-    final rootNodes = rootNodesJson
-        .whereType<Map<String, dynamic>>()
-        .map(WidgetNode.fromJson)
-        .toList();
+    final config = snapshot.config;
+    final rootNodes = snapshot.rootNodes;
+    final schema = snapshot.raw;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth < AppBreakpoints.tablet) {
-          return _buildCompact(config, rootNodes, schema);
-        }
-        return TrResizable(
-          axis: Axis.horizontal,
-          minExtents: const [AppSizes.panelMinWidth + 20, 200],
-          initialRatios: const [0.58, 0.42],
-          handleSemanticsLabelBuilder: (index) =>
-              index == 0 ? 'Redimensionar preview e JSON' : 'Divisor',
-          children: [
-            _DevicePane(config: config, rootNodes: rootNodes),
-            _JsonPane(schema: schema),
-          ],
-        );
-      },
+    return ColoredBox(
+      color: ds.colors.background,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth < AppBreakpoints.tablet) {
+            return _buildCompact(config, rootNodes, schema);
+          }
+          return TrResizable(
+            axis: Axis.horizontal,
+            minExtents: const [AppSizes.panelMinWidth + 20, 200],
+            initialRatios: const [0.58, 0.42],
+            handleSemanticsLabelBuilder: (index) =>
+                index == 0 ? 'Redimensionar preview e JSON' : 'Divisor',
+            children: [
+              _DevicePane(config: config, rootNodes: rootNodes),
+              _JsonPane(schema: schema),
+            ],
+          );
+        },
+      ),
     );
   }
 
@@ -103,14 +107,13 @@ class _DevicePane extends StatelessWidget {
                 child: Text(
                   'Tela vazia.\nArraste componentes no Editor.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13,
+                  style: ds.typography.bodyMedium.copyWith(
                     color: ds.colors.onSurfaceVariant,
                   ),
                 ),
               )
             : ListView(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.all(ds.spacing.md),
                 children: [
                   for (final node in rootNodes)
                     SchemaWidget(key: ValueKey(node.id), node: node),
@@ -131,33 +134,22 @@ class _JsonPane extends StatelessWidget {
     final ds = TrTheme.of(context);
     return Container(
       color: ds.colors.surface,
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.fromLTRB(
+        ds.spacing.sm,
+        ds.spacing.xs,
+        ds.spacing.sm,
+        0,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Icon(
-                Icons.data_object,
-                size: 18,
-                color: ds.colors.onSurfaceVariant,
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  'JSON gerado pelo Editor',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: ds.colors.onSurface,
-                  ),
-                ),
-              ),
-            ],
+          const EditorialSectionHeader(
+            eyebrow: '* PREVIEW',
+            titleBefore: 'JSON gerado pelo ',
+            titleHighlight: 'Editor',
+            showMagentaRule: false,
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: ds.spacing.xxs),
           Expanded(child: JsonSchemaView(value: schema)),
         ],
       ),
@@ -181,10 +173,12 @@ class _DeviceSummary extends StatelessWidget {
     return Container(
       color: ds.colors.surface,
       alignment: Alignment.center,
-      padding: const EdgeInsets.all(8),
+      padding: EdgeInsets.all(ds.spacing.xs),
       child: Text(
         'Device: ${rootNodes.length} nó(s) raiz · $total nó(s) no total',
-        style: TextStyle(fontSize: 12, color: ds.colors.onSurfaceVariant),
+        style: ds.typography.bodySmall.copyWith(
+          color: ds.colors.onSurfaceVariant,
+        ),
         textAlign: TextAlign.center,
       ),
     );
@@ -200,42 +194,33 @@ class _EmptyPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final ds = TrTheme.of(context);
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.preview_outlined, size: 48, color: ds.colors.outline),
-            const SizedBox(height: 12),
-            Text(
-              'Nada para pré-visualizar ainda.',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: ds.colors.onSurface,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Padding(
+          padding: EdgeInsets.all(ds.spacing.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.preview_outlined, size: 48, color: ds.colors.outline),
+              SizedBox(height: ds.spacing.sm),
+              EditorialSectionHeader(
+                titleBefore: 'Nada para ',
+                titleHighlight: 'pré-visualizar',
+                titleAfter: ' ainda.',
+                italicHighlight: true,
+                subtitle:
+                    'Monte a tela no Editor para ver o device e o JSON gerado '
+                    'aqui, lado a lado.',
               ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Monte a tela no Editor para ver o device e o JSON gerado aqui, '
-              'lado a lado.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13,
-                color: ds.colors.onSurfaceVariant,
-                height: 1.4,
+              SizedBox(height: ds.spacing.md),
+              TrButton(
+                label: 'Abrir no Editor',
+                prefix: const TrIcon(TrIcons.pencil),
+                variant: TrButtonVariant.primary,
+                onPressed: onOpenEditor,
               ),
-            ),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: onOpenEditor,
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(0, AppSizes.touchTarget),
-              ),
-              icon: const Icon(Icons.edit_outlined, size: 18),
-              label: const Text('Abrir no Editor'),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

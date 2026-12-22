@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:trama_ui/trama_ui.dart';
 
+import '../../widgets/editorial/editorial_section_header.dart';
 import 'event_log.dart';
 
 /// Menu lateral 2 da tela de Eventos: log ao vivo do que acontece no device.
@@ -52,10 +53,8 @@ class EventLogPanel extends StatelessWidget {
                           'Nenhum evento registrado ainda.\n'
                           'Interaja com os eventos ao lado ou com o device.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 12,
+                          style: ds.typography.bodySmall.copyWith(
                             color: ds.colors.onSurfaceVariant,
-                            height: 1.4,
                           ),
                         ),
                       ),
@@ -94,49 +93,39 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ds = TrTheme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 12, 6, 10),
-      child: Row(
+    return EditorialSectionHeader(
+      eyebrow: '* LOG AO VIVO',
+      titleBefore: 'Log de ',
+      titleHighlight: 'eventos',
+      subtitle: 'Menu 2 · acontecendo agora',
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.receipt_long_outlined, size: 20, color: ds.colors.primary),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Log de eventos',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: ds.colors.onSurface,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Text(
-                  'Menu 2 · acontecendo agora',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: ds.colors.onSurfaceVariant,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+          Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: ds.spacing.xs,
+              vertical: ds.spacing.xxs,
             ),
-          ),
-          Text(
-            '$total',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: ds.colors.onSurfaceVariant,
+            decoration: BoxDecoration(
+              color: ds.colors.primaryContainer,
+              borderRadius: ds.borderRadius.full,
+              border: Border.all(
+                color: ds.colors.onSurface,
+                width: ds.borderWidth,
+              ),
+            ),
+            child: Text(
+              '$total',
+              style: ds.typography.labelSmall.copyWith(
+                color: ds.colors.onPrimaryContainer,
+              ),
             ),
           ),
           IconButton(
             tooltip: 'Limpar log',
-            iconSize: 18,
+            iconSize: 20,
+            visualDensity: VisualDensity.compact,
+            color: ds.colors.onSurfaceVariant,
             onPressed: onClear,
             icon: const Icon(Icons.delete_sweep_outlined),
           ),

@@ -1,76 +1,69 @@
 # Vitrine schema_sdui
 
-Demonstração interativa do motor **schema_sdui** (Server-Driven UI em Flutter):
-a interface é descrita por um schema JSON e renderizada por componentes
-registrados em tempo de execução.
+[![pub package](https://img.shields.io/pub/v/schema_sdui.svg)](https://pub.dev/packages/schema_sdui)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-schema--sdui--demo.web.app-6366F1?style=flat&logo=flutter&logoColor=white)](https://schema-sdui-demo.web.app)
 
-O app tem três telas:
+App de demonstração do pacote **[schema_sdui](https://pub.dev/packages/schema_sdui)**. Nos seus projetos: `flutter pub add schema_sdui material_ui`. Neste repo usamos `path: ../` para desenvolvimento.
 
-- **Editor** — monta a tela por arrastar-e-soltar (ou pelo botão `+`), edita as
-  propriedades do componente selecionado e mostra o JSON ao vivo.
-- **Eventos** — catálogo de eventos testáveis, uma loja de demonstração
-  (carrinho, lista de produtos, incluir/remover) e o log do que acontece.
-- **Preview** — o device e o JSON gerado pelo Editor, lado a lado.
+## Teste online (sem clone)
 
-![GIF navegando entre as abas Editor, Eventos e Preview](docs/images/navegacao.gif)
+Abra **[https://schema-sdui-demo.web.app](https://schema-sdui-demo.web.app)** — mesma vitrine deste folder, publicada no Firebase após merge na `main`.
 
-## Rodando o projeto
+**Roteiro rápido:** **Editor** (monte Coluna + Botão, veja JSON) → **Eventos** (adicione produto, use o catálogo e o **Log**) → **Preview**. Guia completo: [`../docs/06-vitrine-example.md`](../docs/06-vitrine-example.md).
 
-Requisitos (do `pubspec.yaml`): Flutter `>= 3.47.0` e Dart SDK `^3.13.0`.
+Demonstração **Server-Driven UI**: interface por schema JSON e componentes registrados em runtime. Três abas:
+
+- **Editor** — arrastar-e-soltar (ou `+`), inspector, JSON ao vivo.
+- **Eventos** — catálogo testável, loja Flux Store, log do motor.
+- **Preview** — device + JSON do Editor.
+
+![GIF desktop — navegação entre Editor, Eventos e Preview na vitrine web](../docs/images/navegacao.gif)
+
+> Capturas e GIFs ficam em [`../docs/images/`](../docs/images/) (pasta canônica). Esta pasta legada: [`docs/images/README.md`](docs/images/README.md).
+
+## Rodando localmente
+
+Requisitos: Flutter `>= 3.47.0`, Dart `^3.13.0`.
 
 ```bash
 flutter pub get
 flutter run -d chrome
 ```
 
-Durante a produção deste README o app foi executado com:
+Build igual ao da live demo:
 
 ```bash
-flutter build web --release
-# servindo build/web em um servidor estático local
+flutter build web --release --pwa-strategy=none
+python -m http.server 8125 --directory build/web
 ```
+
+O app também roda em **Android/iOS** com `flutter run`; a demo pública e as screenshots documentadas são **Flutter Web** responsivo.
 
 ## Telas
 
 ### Editor
 
-Três áreas: **paleta** (menu 1), **device** no centro e **inspector** (menu 2).
-Os painéis laterais recolhem para a largura de ícones. Arraste um componente da
-paleta até o celular ou use o `+` para inserir no fim da lista.
+Paleta · device · inspector. Em telas estreitas, paleta/inspector em botões flutuantes.
 
-![Editor no desktop com a paleta à esquerda, o device no centro e o inspector à direita](docs/images/editor-desktop-light.png)
+![Editor desktop](../docs/images/editor-desktop-light.png)
 
-Em telas estreitas o device ocupa o espaço e a paleta/inspector abrem por dois
-botões flutuantes:
-
-![Editor no mobile com os botões flutuantes de paleta e inspector sobre o device](docs/images/editor-mobile-light.png)
+![Editor mobile](../docs/images/editor-mobile-light.png)
 
 ### Eventos
 
-O catálogo lista cada evento com o **nome amigável** e, abaixo, o **nome real de
-uso no código**. O ícone de informação abre o que o evento faz no projeto, como
-usar e onde está. O device da loja permite incluir e remover produtos do
-carrinho, e o log registra cada evento.
+Catálogo com nome amigável e **codeName**; loja com carrinho; log ao vivo.
 
-![Tela de Eventos no desktop, tema claro, com catálogo, loja de demonstração e log](docs/images/eventos-desktop-light.png)
+![Eventos desktop claro](../docs/images/events-desktop-light.png)
 
-O tema escuro é suportado pelo chrome do app (a loja dentro do device é clara de
-propósito):
+![Eventos desktop escuro](../docs/images/events-desktop-dark.png)
 
-![Tela de Eventos no desktop no tema escuro](docs/images/eventos-desktop-dark.png)
+![Eventos mobile claro](../docs/images/events-light-mobile.png)
 
-Em telas menores, catálogo e log ficam em abas e o device fica acima:
-
-![Tela de Eventos no mobile com as abas Catálogo e Log](docs/images/eventos-mobile-light.png)
-
-![Tela de Eventos no mobile no tema escuro](docs/images/eventos-mobile-dark.png)
+![Eventos mobile escuro](../docs/images/events-dark-mobile.png)
 
 ### Preview
 
-Mostra o device e o JSON do schema atual. Sem componentes no editor, exibe o
-estado vazio com atalho para voltar ao Editor:
-
-![Preview no desktop no estado vazio, com o botão Abrir no Editor](docs/images/preview-desktop-light.png)
+![Preview desktop](../docs/images/preview-desktop-light.png)
 
 ## Estrutura
 
@@ -78,33 +71,19 @@ estado vazio com atalho para voltar ao Editor:
 example/
 ├── lib/
 │   ├── main.dart, app.dart, app_strings.dart
-│   ├── shell/              navegação e abas do app
-│   ├── screens/
-│   │   ├── events/         catálogo, loja de demonstração, carrinho e log
-│   │   └── preview/        device + JSON
-│   ├── src/editor/         motor do editor visual (canvas, inspector, paleta)
-│   ├── drag_and_drop/      drag-and-drop do editor
-│   ├── components/         componentes de negócio do SDUI
-│   ├── theme/              breakpoints, motion e medidas compartilhadas
-│   ├── state/              controladores (tema, idioma, schema)
-│   ├── support/            utilitários (ex.: delays canceláveis)
-│   └── widgets/            widgets compartilhados
-├── assets/                 imagens da loja de demonstração (geradas)
-├── tool/                   script que gera os assets
-├── test/                   testes unitários, de widget e de integração
-└── docs/images/            mídias deste README
+│   ├── shell/
+│   ├── screens/events/, screens/preview/
+│   ├── src/editor/, drag_and_drop/
+│   ├── components/
+│   ├── theme/, state/, support/, widgets/
+├── assets/
+├── test/
+└── web/
 ```
 
 ## Design System
 
-O app usa o [`trama_ui`](https://pub.dev/packages/trama_ui) como Design System
-(com `material_ui` como base de componentes Material):
-
-- **Espaçamento:** escala de 4 a 64 (`TrSpacing`).
-- **Raios:** de 4 a 100 (`TrBorderRadius`).
-- **Breakpoints:** 600, 900 e 1200 (`TrBreakpoints`), centralizados no app em
-  `lib/theme/app_tokens.dart` (`AppBreakpoints`, `AppMotion`, `AppSizes`).
-- **Tipografia e cores:** tokens do `TrTheme`, com suporte a tema claro e escuro.
+[`trama_ui`](https://pub.dev/packages/trama_ui) + `material_ui`; tokens em `lib/theme/app_tokens.dart`.
 
 ## Testes
 
@@ -113,33 +92,21 @@ flutter test
 flutter test test/integration/build_web_release_audit_test.dart
 ```
 
-Na última execução: 72 testes passando e 1 skip, além de
-`flutter analyze` sem erros ou warnings.
-
-## Assets da loja de demonstração
-
-As ilustrações em `assets/products/` e `assets/banners/` são geradas por script
-(reproduzível):
+## Assets da loja
 
 ```bash
 python tool/generate_product_assets.py
 ```
 
-O script exige Python com a biblioteca Pillow.
+(Requer Pillow.)
 
 ## Hosting
 
-- **Produção (CI):** merge na branch `main` dispara o workflow `Deploy to Firebase Hosting on merge`, que faz `flutter build web` em `example/` e publica em [schema-sdui-demo.web.app](https://schema-sdui-demo.web.app). O secret `FIREBASE_SERVICE_ACCOUNT_SCHEMA_SDUI_DEMO` precisa estar configurado no GitHub.
-- **Local:** `firebase.json` e `.firebaserc` nesta pasta (`public: build/web`). Na raiz do repo há um `firebase.json` espelhado (`public: example/build/web`) usado pelo CI.
+| Ambiente | Como |
+|---|---|
+| **Produção** | CI `Deploy to Firebase Hosting on merge` → [schema-sdui-demo.web.app](https://schema-sdui-demo.web.app) |
+| **Manual** | `flutter build web --release --pwa-strategy=none` + `firebase deploy --only hosting` (raiz ou `example/`) |
 
-```bash
-flutter build web --release --pwa-strategy=none
-firebase deploy --only hosting
-```
+Secret: `FIREBASE_SERVICE_ACCOUNT_SCHEMA_SDUI_DEMO`.
 
-Ou, a partir da raiz do repositório:
-
-```bash
-cd example && flutter build web --release --pwa-strategy=none
-cd .. && firebase deploy --only hosting
-```
+Documentação do motor: [`../README.md`](../README.md) · [`../docs/`](../docs/README.md).

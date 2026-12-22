@@ -4,16 +4,13 @@ import 'package:flutter/material.dart';
 
 import '../models/widget_node.dart';
 import 'component_definition.dart';
+import 'schema_engine_config.dart';
 import 'schema_events.dart';
 
 /// Categoria de um evento observável do motor SDUI.
 enum SchemaEventCategory { update, push, action, actionResponse, observation }
 
 /// Registro público de um evento do motor SDUI.
-///
-/// Emitido em [SchemaComponentController.events] para permitir que apps de
-/// diagnóstico (ex.: a tela de Eventos da vitrine) mostrem o que aconteceu
-/// sem precisar acessar os streams internos.
 @immutable
 class SchemaEventRecord {
   SchemaEventRecord({
@@ -40,10 +37,6 @@ class SchemaEventRecord {
       'action: $action, data: $data, error: $error)';
 }
 
-/// A widget that manages the data lifecycle of a single component.
-///
-/// Responsible for triggering initialization and storing the component's internal state,
-/// resolving conflicts with [dataOverrides].
 class SchemaComponentController extends StatefulWidget {
   const SchemaComponentController({
     super.key,
@@ -53,43 +46,14 @@ class SchemaComponentController extends StatefulWidget {
     this.dataOverrides,
   });
 
-  /// The widget node this controller manages.
   final WidgetNode node;
-
-  /// The component definition associated with the node.
   final ComponentDefinition definition;
-
-  /// External data overrides (e.g., from the real app).
   final Map<String, dynamic>? dataOverrides;
-
-  /// Builder that receives the final processed data to render the component.
   final Widget Function(BuildContext context, Object? effectiveData) builder;
 
-  /// Global Stream Controller for triggering update events.
-  static final _eventController =
-      StreamController<SchemaUpdateEvent>.broadcast();
-
-  /// Global Stream Controller for triggering actions.
-  static final _actionController =
-      StreamController<SchemaActionEvent>.broadcast();
-
-  /// Global Stream Controller for capturing action responses.
-  static final _responseController =
-      StreamController<SchemaActionResponseEvent>.broadcast();
-
-  /// Global Stream Controller for Push data injection (UI).
-  static final _pushController =
-      StreamController<SchemaPushDataEvent>.broadcast();
-
-  /// Global Stream Controller for logical observation (Events).
-  static final _observationController =
-      StreamController<SchemaObservationEvent>.broadcast();
-
-  /// Stream público de eventos do motor (diagnóstico/telemetria).
   static final _eventsController =
       StreamController<SchemaEventRecord>.broadcast();
 
-  /// Escuta eventos do motor: updates, pushes, ações e respostas.
   static Stream<SchemaEventRecord> get events => _eventsController.stream;
 
   static void _emit(
@@ -100,6 +64,7 @@ class SchemaComponentController extends StatefulWidget {
     Object? data,
     Object? error,
   }) {
+    if (!SchemaEngineConfig.emitPublicEvents) return;
     _eventsController.add(
       SchemaEventRecord(
         category: category,
@@ -112,20 +77,11 @@ class SchemaComponentController extends StatefulWidget {
     );
   }
 
-  /// Global state cache for components.
   static final Map<String, Object?> _stateCache = {};
-
-  /// Estados montados por id de nó.
-  ///
-  /// Permite rotear `dispatchDataById` direto ao alvo (O(1)) em vez de
-  /// percorrer todos os listeners de um stream broadcast (O(N)).
-  static final Map<String, _SchemaComponentControllerState> _activeById = {};
-
   static int _requestCounter = 0;
 
-  /// Dispatches an update event for specific or global components.
   static void dispatchUpdate(SchemaUpdateEvent event) {
-    _eventController.add(event);
+    _SchemaEngineRouter.dispatchUpdate(event);
     _emit(
       SchemaEventCategory.update,
       targetId: event.targetId,
@@ -134,39 +90,23 @@ class SchemaComponentController extends StatefulWidget {
     );
   }
 
-  /// Injects data into a specific component by ID (Triggers rebuild).
   static void dispatchDataById(String id, Object? data) {
     _stateCache[id] = data;
     _emit(SchemaEventCategory.push, targetId: id, data: data);
-    final target = _activeById[id];
-    if (target != null) {
-      // Microtask preserva a ordem assíncrona atual (evita setState durante
-      // initState/build) sem custo O(N) de broadcast.
-      scheduleMicrotask(() => target._applyPushedData(data));
-      return;
-    }
-    _pushController.add(SchemaPushDataEvent(targetId: id, data: data));
+    _SchemaEngineRouter.dispatchPushById(id, data);
   }
 
-  /// Remove dados internos cacheados de nós que saíram da árvore.
-  ///
-  /// Evita que o cache estático (`_stateCache`) cresça indefinidamente ao
-  /// longo da vida do app / de sessões do editor.
   static void clearStateCacheFor(Iterable<String> ids) {
     for (final id in ids) {
       _stateCache.remove(id);
     }
   }
 
-  /// Injects data into all components of a given type (Triggers rebuild).
   static void dispatchDataByType(String type, Object? data) {
     _emit(SchemaEventCategory.push, targetType: type, data: data);
-    _pushController.add(
-      SchemaPushDataEvent(targetComponentType: type, data: data),
-    );
+    _SchemaEngineRouter.dispatchPushByType(type, data);
   }
 
-  /// Notifies external observers about a state change (Without triggering UI rebuild).
   static void updateExternalState(String id, String type, Object? data) {
     _emit(
       SchemaEventCategory.observation,
@@ -174,32 +114,23 @@ class SchemaComponentController extends StatefulWidget {
       targetType: type,
       data: data,
     );
-    _observationController.add(
-      SchemaObservationEvent(id: id, type: type, data: data),
-    );
+    _SchemaEngineRouter.notifyObservers(id: id, type: type, data: data);
   }
 
-  /// Registers a listener for a specific component that calls [updateExternalState].
-  static StreamSubscription onObserveDataById(
+  static StreamSubscription<Object?> onObserveDataById(
     String id,
     Function(Object?) onDataReturned,
   ) {
-    return _observationController.stream
-        .where((event) => event.id == id)
-        .listen((event) => onDataReturned(event.data));
+    return _SchemaEngineRouter.observeById(id, onDataReturned);
   }
 
-  /// Registers a listener for all components of a type that call [updateExternalState].
-  static StreamSubscription onObserveDataByType(
+  static StreamSubscription<Object?> onObserveDataByType(
     String type,
     Function(Object?) onDataReturned,
   ) {
-    return _observationController.stream
-        .where((event) => event.type == type)
-        .listen((event) => onDataReturned(event.data));
+    return _SchemaEngineRouter.observeByType(type, onDataReturned);
   }
 
-  /// Sends an action to a specific component and awaits the response.
   static Future<T?> dispatchAction<T>(
     String targetId,
     String action, {
@@ -209,28 +140,17 @@ class SchemaComponentController extends StatefulWidget {
     final requestId =
         'req_${_requestCounter++}_${DateTime.now().microsecondsSinceEpoch}_$targetId';
     final completer = Completer<T?>();
+    _SchemaEngineRouter.registerPendingAction(requestId, completer);
 
-    StreamSubscription? subscription;
-    subscription = _responseController.stream.listen((response) {
-      if (response.requestId == requestId) {
-        subscription?.cancel();
-        if (response.error != null) {
-          completer.completeError(response.error!);
-        } else {
-          completer.complete(response.result as T?);
-        }
-      }
-    });
-
-    _actionController.add(
-      SchemaActionEvent(
-        requestId: requestId,
-        action: action,
-        targetId: targetId,
-        targetComponentType: targetComponentType,
-        data: data,
-      ),
+    final event = SchemaActionEvent(
+      requestId: requestId,
+      action: action,
+      targetId: targetId,
+      targetComponentType: targetComponentType,
+      data: data,
     );
+
+    _SchemaEngineRouter.dispatchAction(event);
     _emit(
       SchemaEventCategory.action,
       targetId: targetId,
@@ -239,11 +159,10 @@ class SchemaComponentController extends StatefulWidget {
       data: data,
     );
 
-    // Timeout para evitar que o completer fique aberto para sempre
     return completer.future.timeout(
       const Duration(seconds: 10),
       onTimeout: () {
-        subscription?.cancel();
+        _SchemaEngineRouter.removePendingAction(requestId);
         debugPrint(
           'SchemaComponentController: Timeout na ação "$action" para "$targetId"',
         );
@@ -257,213 +176,324 @@ class SchemaComponentController extends StatefulWidget {
       _SchemaComponentControllerState();
 }
 
+class _SchemaEngineRouter {
+  const _SchemaEngineRouter._();
+
+  static final Map<String, _SchemaComponentControllerState> _activeById = {};
+  static final Map<String, Set<_SchemaComponentControllerState>> _activeByType =
+      {};
+  static final Map<String, List<void Function(Object?)>> _observersById = {};
+  static final Map<String, List<void Function(Object?)>> _observersByType = {};
+  static final Map<String, Completer<dynamic>> _pendingActions = {};
+
+  static void register(_SchemaComponentControllerState state) {
+    final id = state.widget.node.id;
+    final type = state.widget.node.type;
+    _activeById[id] = state;
+    (_activeByType[type] ??= {}).add(state);
+  }
+
+  static void unregister(_SchemaComponentControllerState state) {
+    final id = state.widget.node.id;
+    final type = state.widget.node.type;
+    if (identical(_activeById[id], state)) {
+      _activeById.remove(id);
+    }
+    _activeByType[type]?.remove(state);
+  }
+
+  static void dispatchUpdate(SchemaUpdateEvent event) {
+    switch (event.type) {
+      case SchemaUpdateType.all:
+        for (final state in _activeById.values.toList(growable: false)) {
+          state._handleUpdateRefresh();
+        }
+      case SchemaUpdateType.byId:
+        _activeById[event.targetId]?._handleUpdateRefresh();
+      case SchemaUpdateType.byType:
+        final type = event.targetComponentType;
+        if (type == null) break;
+        final targets = _activeByType[type];
+        if (targets == null) break;
+        for (final state in targets.toList(growable: false)) {
+          state._handleUpdateRefresh();
+        }
+    }
+  }
+
+  static void dispatchPushById(String id, Object? data) {
+    final target = _activeById[id];
+    if (target != null) {
+      scheduleMicrotask(() => target._applyPushedData(data, cacheById: true));
+    }
+  }
+
+  static void dispatchPushByType(String type, Object? data) {
+    final targets = _activeByType[type];
+    if (targets == null) return;
+    for (final state in targets.toList(growable: false)) {
+      scheduleMicrotask(() => state._applyPushedData(data));
+    }
+  }
+
+  static void dispatchAction(SchemaActionEvent event) {
+    for (final state in _targetsForAction(event)) {
+      scheduleMicrotask(() => state._processAction(event));
+    }
+  }
+
+  static Iterable<_SchemaComponentControllerState> _targetsForAction(
+    SchemaActionEvent event,
+  ) {
+    if (event.targetId != null && event.targetId!.isNotEmpty) {
+      final target = _activeById[event.targetId];
+      return target != null ? [target] : const [];
+    }
+    if (event.targetComponentType != null &&
+        event.targetComponentType!.isNotEmpty) {
+      return _activeByType[event.targetComponentType] ?? const [];
+    }
+    return _activeById.values;
+  }
+
+  static void registerPendingAction(String requestId, Completer<dynamic> c) {
+    _pendingActions[requestId] = c;
+  }
+
+  static void removePendingAction(String requestId) {
+    _pendingActions.remove(requestId);
+  }
+
+  static void completeAction(
+    String requestId, {
+    Object? result,
+    Object? error,
+  }) {
+    final completer = _pendingActions.remove(requestId);
+    if (completer == null || completer.isCompleted) return;
+    if (error != null) {
+      completer.completeError(error);
+    } else {
+      completer.complete(result);
+    }
+  }
+
+  static void notifyObservers({
+    required String id,
+    required String type,
+    required Object? data,
+  }) {
+    for (final cb in _observersById[id] ?? const []) {
+      cb(data);
+    }
+    for (final cb in _observersByType[type] ?? const []) {
+      cb(data);
+    }
+  }
+
+  static StreamSubscription<Object?> observeById(
+    String id,
+    void Function(Object?) onData,
+  ) {
+    final list = _observersById.putIfAbsent(id, () => []);
+    list.add(onData);
+    return _RouterSubscription(() => list.remove(onData));
+  }
+
+  static StreamSubscription<Object?> observeByType(
+    String type,
+    void Function(Object?) onData,
+  ) {
+    final list = _observersByType.putIfAbsent(type, () => []);
+    list.add(onData);
+    return _RouterSubscription(() => list.remove(onData));
+  }
+}
+
+class _RouterSubscription implements StreamSubscription<Object?> {
+  _RouterSubscription(this._onCancel);
+
+  final void Function() _onCancel;
+  var _canceled = false;
+
+  @override
+  Future<void> cancel() async {
+    if (_canceled) return;
+    _canceled = true;
+    _onCancel();
+  }
+
+  @override
+  void onData(void Function(Object? data)? handleData) {}
+
+  @override
+  void onError(Function? handleError) {}
+
+  @override
+  void onDone(void Function()? handleDone) {}
+
+  @override
+  void pause([Future<void>? resumeSignal]) {}
+
+  @override
+  void resume() {}
+
+  @override
+  bool get isPaused => false;
+
+  @override
+  Future<E> asFuture<E>([E? futureValue]) => Completer<E>().future;
+}
+
 class _SchemaComponentControllerState extends State<SchemaComponentController> {
   Object? _internalData;
-  StreamSubscription? _eventSubscription;
-  StreamSubscription? _actionSubscription;
-  StreamSubscription? _pushSubscription;
-
-  // Controle de prioridade e tempo
   int _lastPushTimestamp = 0;
+
+  Object? _cachedEffectiveData;
+  Object? _cacheInternalSnapshot;
+  Object? _cacheOverridesSnapshot;
 
   @override
   void initState() {
     super.initState();
-
-    SchemaComponentController._activeById[widget.node.id] = this;
-
-    // Recupera do cache se existir
+    _SchemaEngineRouter.register(this);
     if (SchemaComponentController._stateCache.containsKey(widget.node.id)) {
       _internalData = SchemaComponentController._stateCache[widget.node.id];
     }
-
-    _subscribeToUpdates();
-    _subscribeToActions();
-    _subscribeToPushData();
-
-    // Ciclo de vida: onInit chamado uma única vez
     _initComponent();
   }
 
   Future<void> _initComponent() async {
     final startTime = DateTime.now().millisecondsSinceEpoch;
     await widget.definition.onInit(context, widget.node);
-
-    // Se um push chegou durante o onInit (mais recente), não sobrescrevemos
     if (mounted && _lastPushTimestamp < startTime) {
-      // Nota: o onInit deve usar dispatchDataById para atualizar o estado
-      // mas se ele retornasse algo, trataríamos aqui.
-      // Seguindo a especificação, onInit é Future<void>.
+      // onInit publica estado via dispatchDataById quando necessário.
     }
   }
 
   @override
   void dispose() {
-    if (identical(
-      SchemaComponentController._activeById[widget.node.id],
-      this,
-    )) {
-      SchemaComponentController._activeById.remove(widget.node.id);
-    }
-    // Permite que o componente cancele timers/recursos próprios.
+    _SchemaEngineRouter.unregister(this);
     try {
       widget.definition.onDispose(widget.node);
     } catch (error) {
       debugPrint('SchemaComponentController: onDispose falhou: $error');
     }
-    _eventSubscription?.cancel();
-    _actionSubscription?.cancel();
-    _pushSubscription?.cancel();
     super.dispose();
   }
 
-  void _subscribeToUpdates() {
-    _eventSubscription = SchemaComponentController._eventController.stream
-        .listen((event) {
-          if (!mounted) return;
-
-          bool shouldRefresh = false;
-
-          switch (event.type) {
-            case SchemaUpdateType.all:
-              shouldRefresh = true;
-              break;
-            case SchemaUpdateType.byId:
-              shouldRefresh = event.targetId == widget.node.id;
-              break;
-            case SchemaUpdateType.byType:
-              shouldRefresh = event.targetComponentType == widget.node.type;
-              break;
-          }
-
-          if (shouldRefresh) {
-            setState(() {}); // Força rebuild da UI
-          }
-        });
+  void _handleUpdateRefresh() {
+    if (!mounted) return;
+    setState(() {});
   }
 
-  void _subscribeToPushData() {
-    _pushSubscription = SchemaComponentController._pushController.stream.listen(
-      (event) {
-        if (!mounted) return;
-
-        if (event.matches(widget.node.id, widget.node.type)) {
-          _applyPushedData(event.data);
-          // Atualiza cache apenas se for por ID específico
-          if (event.targetId == widget.node.id) {
-            SchemaComponentController._stateCache[widget.node.id] = event.data;
-          }
-        }
-      },
-    );
-  }
-
-  /// Aplica dados empurrados (push) a este componente.
-  ///
-  /// Usado tanto pelo caminho roteado O(1) ([SchemaComponentController.dispatchDataById])
-  /// quanto pelo broadcast por tipo.
-  void _applyPushedData(Object? data) {
+  void _applyPushedData(Object? data, {bool cacheById = false}) {
     if (!mounted) return;
     _lastPushTimestamp = DateTime.now().millisecondsSinceEpoch;
+    _invalidateEffectiveDataCache();
     setState(() {
       _internalData = data;
     });
+    if (cacheById) {
+      SchemaComponentController._stateCache[widget.node.id] = data;
+    }
   }
 
-  void _subscribeToActions() {
-    _actionSubscription = SchemaComponentController._actionController.stream
-        .listen((event) async {
-          if (!mounted) return;
+  Future<void> _processAction(SchemaActionEvent event) async {
+    if (!mounted) return;
+    if (!event.matches(widget.node.id, widget.node.type)) return;
 
-          if (event.matches(widget.node.id, widget.node.type)) {
-            try {
-              final result = await widget.definition.onReceiveAction(
-                context,
-                widget.node,
-                event.action,
-                event.data,
-              );
+    try {
+      final result = await widget.definition.onReceiveAction(
+        context,
+        widget.node,
+        event.action,
+        event.data,
+      );
 
-              SchemaComponentController._responseController.add(
-                SchemaActionResponseEvent(
-                  requestId: event.requestId,
-                  result: result,
-                ),
-              );
-              SchemaComponentController._emit(
-                SchemaEventCategory.actionResponse,
-                targetId: widget.node.id,
-                targetType: widget.node.type,
-                action: event.action,
-                data: result,
-              );
-            } catch (e) {
-              SchemaComponentController._responseController.add(
-                SchemaActionResponseEvent(requestId: event.requestId, error: e),
-              );
-              SchemaComponentController._emit(
-                SchemaEventCategory.actionResponse,
-                targetId: widget.node.id,
-                targetType: widget.node.type,
-                action: event.action,
-                error: e,
-              );
-            }
-          }
-        });
+      _SchemaEngineRouter.completeAction(event.requestId, result: result);
+      SchemaComponentController._emit(
+        SchemaEventCategory.actionResponse,
+        targetId: widget.node.id,
+        targetType: widget.node.type,
+        action: event.action,
+        data: result,
+      );
+    } catch (e) {
+      _SchemaEngineRouter.completeAction(event.requestId, error: e);
+      SchemaComponentController._emit(
+        SchemaEventCategory.actionResponse,
+        targetId: widget.node.id,
+        targetType: widget.node.type,
+        action: event.action,
+        error: e,
+      );
+    }
   }
 
   @override
   void didUpdateWidget(covariant SchemaComponentController oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    // Se o nó mudou, verificamos cache novamente
     if (widget.node.id != oldWidget.node.id) {
+      _SchemaEngineRouter.unregister(this);
+      _SchemaEngineRouter.register(this);
       if (SchemaComponentController._stateCache.containsKey(widget.node.id)) {
         setState(() {
           _internalData = SchemaComponentController._stateCache[widget.node.id];
         });
       }
     }
+
+    if (!identical(widget.dataOverrides, oldWidget.dataOverrides)) {
+      _invalidateEffectiveDataCache();
+    }
+  }
+
+  void _invalidateEffectiveDataCache() {
+    _cachedEffectiveData = null;
+    _cacheInternalSnapshot = null;
+    _cacheOverridesSnapshot = null;
   }
 
   @override
   Widget build(BuildContext context) {
-    final effectiveData = _resolveEffectiveData();
-    return widget.builder(context, effectiveData);
+    return widget.builder(context, _resolveEffectiveData());
   }
 
-  /// Resolve o dado final: mescla o dado interno do componente com overrides se forem Maps.
   Object? _resolveEffectiveData() {
     final overrides = _getOverridesForNode(widget.node);
-
     if (overrides == null) return _internalData;
 
-    if (_internalData is Map<String, dynamic> &&
-        overrides is Map<String, dynamic>) {
-      return {...(_internalData as Map<String, dynamic>), ...overrides};
+    if (_cachedEffectiveData != null &&
+        identical(_cacheInternalSnapshot, _internalData) &&
+        identical(_cacheOverridesSnapshot, overrides)) {
+      return _cachedEffectiveData;
     }
 
-    // Se não for um mapa, o override tem precedência (ex: uma String ou int)
-    return overrides;
+    final Object? resolved;
+    if (_internalData is Map<String, dynamic> &&
+        overrides is Map<String, dynamic>) {
+      resolved = {...(_internalData as Map<String, dynamic>), ...overrides};
+    } else {
+      resolved = overrides;
+    }
+
+    _cachedEffectiveData = resolved;
+    _cacheInternalSnapshot = _internalData;
+    _cacheOverridesSnapshot = overrides;
+    return resolved;
   }
 
-  /// Extrai sobrescrições relevantes para este nó específico.
   dynamic _getOverridesForNode(WidgetNode node) {
     if (widget.dataOverrides == null) return null;
-
     final dataOverrides = widget.dataOverrides!;
-
-    // 1. Verifica sobrescrições pelo ID do nó (Alta prioridade)
     if (dataOverrides.containsKey(node.id)) {
       return dataOverrides[node.id];
     }
-
-    // 2. Verifica sobrescrições pelo tipo do nó (Baixa prioridade)
     if (dataOverrides.containsKey(node.type)) {
       return dataOverrides[node.type];
     }
-
     return null;
   }
 }

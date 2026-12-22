@@ -3,15 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:trama_ui/trama_ui.dart';
 
 import '../state/theme_controller.dart';
+import '../theme/app_tokens.dart';
 import 'design_system_link.dart';
 
-/// Cabeçalho canônico do "menu lateral 1".
+/// Cabeçalho canônico do "menu lateral 1" (identidade do DS + contexto).
 ///
-/// Mantém a identidade do Design System em todos os menus laterais 1: a logo,
-/// o nome do DS (`trama_ui`), o botão que abre o pacote no pub.dev e o atalho
-/// de tema. Widgets que hospedam o menu lateral 1 (rail de componentes,
-/// drawer compacto, catálogo de eventos) reutilizam este cabeçalho em vez de
-/// repetir a identidade.
+/// A alternância de tema fica em [MenuLateralOneFooter], no fim do painel.
 class MenuLateralOneHeader extends StatelessWidget {
   const MenuLateralOneHeader({
     super.key,
@@ -19,100 +16,177 @@ class MenuLateralOneHeader extends StatelessWidget {
     this.onInfo,
     this.trailing,
     this.compact = false,
+    this.minimal = false,
   });
 
-  /// Linha secundária opcional (ex.: "Menu 1 · arraste para montar").
   final String? subtitle;
-
-  /// Ação opcional de ajuda exibida como ícone de informação.
   final VoidCallback? onInfo;
-
-  /// Ação extra opcional (ex.: botão de recolher/expandir o painel).
   final Widget? trailing;
-
-  /// Modo vertical de ícones, usado quando o painel está recolhido.
   final bool compact;
+  final bool minimal;
 
   @override
   Widget build(BuildContext context) {
     final ds = TrTheme.of(context);
     final info = onInfo;
     final extra = trailing;
-    return Container(
-      padding: compact
-          ? EdgeInsets.symmetric(vertical: ds.spacing.xs)
-          : EdgeInsets.fromLTRB(
-              ds.spacing.sm,
-              ds.spacing.sm,
-              ds.spacing.xxs,
-              ds.spacing.xs,
+
+    if (minimal) {
+      return Container(
+        padding: EdgeInsets.symmetric(vertical: ds.spacing.xs),
+        decoration: BoxDecoration(
+          color: ds.colors.surface,
+          border: Border(bottom: BorderSide(color: ds.colors.outlineVariant)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Tooltip(
+              message: 'trama_ui · Biblioteca de Design System',
+              child: const _DesignSystemLogo(size: 28),
             ),
-      decoration: BoxDecoration(
-        color: ds.colors.surface,
-        border: Border(bottom: BorderSide(color: ds.colors.outlineVariant)),
-      ),
-      child: compact
-          ? Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const _DesignSystemLogo(size: 28),
-                const DesignSystemLink(compact: true),
-                const ThemeModeButton(),
-                if (info != null)
-                  _HeaderIconButton(
-                    tooltip: 'Como montar a tela',
-                    icon: Icons.info_outline,
-                    onPressed: info,
+            ?extra,
+          ],
+        ),
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.25;
+        final stacked = compact ||
+            largeText ||
+            !constraints.hasBoundedWidth ||
+            constraints.maxWidth < AppBreakpoints.mobile;
+
+        return Container(
+          padding: EdgeInsets.fromLTRB(
+            ds.spacing.sm,
+            ds.spacing.sm,
+            ds.spacing.xs,
+            ds.spacing.sm,
+          ),
+          decoration: BoxDecoration(
+            color: ds.colors.surface,
+            border: Border(bottom: BorderSide(color: ds.colors.outlineVariant)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DesignSystemPromoCard(dense: stacked),
+              if (subtitle != null) ...[
+                SizedBox(height: ds.spacing.xs),
+                Text(
+                  subtitle!,
+                  style: ds.typography.labelSmall.copyWith(
+                    color: ds.colors.onSurfaceVariant,
+                    letterSpacing: 0.2,
                   ),
-                ?extra,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ],
-            )
-          : Row(
-              children: [
-                const _DesignSystemLogo(),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
+              if (info != null || extra != null)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'trama_ui',
-                        style: ds.typography.titleSmall.copyWith(
-                          color: ds.colors.onSurface,
+                      if (info != null)
+                        _HeaderIconButton(
+                          tooltip: 'Como montar a tela',
+                          icon: Icons.info_outline,
+                          onPressed: info,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      if (subtitle != null)
-                        Text(
-                          subtitle!,
-                          style: ds.typography.labelSmall.copyWith(
-                            color: ds.colors.onSurfaceVariant,
-                            letterSpacing: 0.2,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                      ?extra,
                     ],
                   ),
                 ),
-                const DesignSystemLink(compact: true),
-                const ThemeModeButton(),
-                if (info != null)
-                  _HeaderIconButton(
-                    tooltip: 'Como montar a tela',
-                    icon: Icons.info_outline,
-                    onPressed: info,
-                  ),
-                ?extra,
-              ],
-            ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
 
-/// Marca visual do Design System (logo da identidade do `trama_ui`).
+/// Rodapé do menu lateral 1 — tema claro/escuro no final do painel.
+class MenuLateralOneFooter extends ConsumerWidget {
+  const MenuLateralOneFooter({super.key, this.compact = false});
+
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ds = TrTheme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final label = isDark ? 'Tema escuro' : 'Tema claro';
+    final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.25;
+
+    void toggle() => ref.read(themeControllerProvider.notifier).toggleTheme();
+
+    final border = Border(top: BorderSide(color: ds.colors.outlineVariant));
+
+    if (compact || largeText) {
+      return Container(
+        decoration: BoxDecoration(
+          color: ds.colors.surfaceContainerHighest,
+          border: border,
+        ),
+        padding: EdgeInsets.symmetric(vertical: ds.spacing.xs),
+        child: Center(
+          child: ThemeModeButton(onPressed: toggle),
+        ),
+      );
+    }
+
+    return Material(
+      color: ds.colors.surfaceContainerHighest,
+      child: InkWell(
+        onTap: toggle,
+        child: Container(
+          decoration: BoxDecoration(border: border),
+          padding: EdgeInsets.symmetric(
+            horizontal: ds.spacing.sm,
+            vertical: ds.spacing.xs,
+          ),
+          child: Row(
+            children: [
+              Icon(
+                isDark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
+                size: 22,
+                color: ds.colors.primary,
+              ),
+              SizedBox(width: ds.spacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Aparência',
+                      style: ds.typography.labelSmall.copyWith(
+                        color: ds.colors.onSurfaceVariant,
+                      ),
+                    ),
+                    Text(
+                      label,
+                      style: ds.typography.titleSmall.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              ThemeModeButton(onPressed: toggle),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _DesignSystemLogo extends StatelessWidget {
   const _DesignSystemLogo({this.size = 32});
 
@@ -139,16 +213,17 @@ class _DesignSystemLogo extends StatelessWidget {
   }
 }
 
-/// Atalho de alternância claro/escuro usado no cabeçalho do menu lateral 1.
-class ThemeModeButton extends ConsumerWidget {
-  const ThemeModeButton({super.key});
+class ThemeModeButton extends StatelessWidget {
+  const ThemeModeButton({super.key, required this.onPressed});
+
+  final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     return _HeaderIconButton(
       tooltip: 'Alternar tema claro/escuro',
       icon: Icons.brightness_6,
-      onPressed: () => ref.read(themeControllerProvider.notifier).toggleTheme(),
+      onPressed: onPressed,
     );
   }
 }
@@ -162,7 +237,7 @@ class _HeaderIconButton extends StatelessWidget {
 
   final String tooltip;
   final IconData icon;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {

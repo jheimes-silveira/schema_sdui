@@ -55,14 +55,21 @@ class EventsCatalogPanel extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const MenuLateralOneHeader(subtitle: 'Menu 1 · Design System'),
-        _Header(onReset: onResetOverrides),
-        const Divider(height: 1),
         Expanded(
           child: Scrollbar(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(12, 6, 12, 16),
+              padding: EdgeInsets.fromLTRB(
+                ds.spacing.sm,
+                0,
+                ds.spacing.sm,
+                ds.spacing.md,
+              ),
               children: [
+                const MenuLateralOneHeader(
+                  subtitle: 'Menu 1 · catálogo de eventos do motor',
+                ),
+                _Header(onReset: onResetOverrides),
+                Divider(height: 1, color: ds.colors.outlineVariant),
                 for (final group in groups) ...[
                   _GroupHeader(group: group, color: _toneColor(group.tone, ds)),
                   for (final entry in group.entries)
@@ -79,12 +86,13 @@ class EventsCatalogPanel extends StatelessWidget {
                         ),
                       ),
                     ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: ds.spacing.sm),
                 ],
               ],
             ),
           ),
         ),
+        const MenuLateralOneFooter(),
       ],
     );
   }
@@ -143,9 +151,7 @@ class _GroupHeader extends StatelessWidget {
                   group.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
+                  style: ds.typography.labelSmall.copyWith(
                     letterSpacing: 0.5,
                     color: color,
                   ),
@@ -155,15 +161,12 @@ class _GroupHeader extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: ds.borderRadius.full,
+                  border: Border.all(color: ds.colors.outlineVariant),
                 ),
                 child: Text(
                   '${group.entries.length}',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: color,
-                  ),
+                  style: ds.typography.labelSmall.copyWith(color: color),
                 ),
               ),
             ],
@@ -174,10 +177,8 @@ class _GroupHeader extends StatelessWidget {
               group.subtitle,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 11,
+              style: ds.typography.bodySmall.copyWith(
                 color: ds.colors.onSurfaceVariant,
-                height: 1.25,
               ),
             ),
           ),
@@ -203,17 +204,25 @@ class _EventTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ds = TrTheme.of(context);
+    final radius = ds.borderRadius.md;
     return Material(
       color: ds.colors.surface,
-      borderRadius: BorderRadius.circular(10),
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(
+          color: ds.colors.outlineVariant,
+          width: ds.borderWidth,
+        ),
+      ),
       child: InkWell(
         onTap: onRun,
-        borderRadius: BorderRadius.circular(10),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(8, 5, 2, 5),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: ds.colors.outlineVariant),
+        borderRadius: radius,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            ds.spacing.xs,
+            ds.spacing.xxs,
+            2,
+            ds.spacing.xxs,
           ),
           child: Row(
             children: [
@@ -226,7 +235,7 @@ class _EventTile extends StatelessWidget {
                 ),
                 child: Icon(entry.icon, size: 15, color: color),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: ds.spacing.xs),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -235,9 +244,7 @@ class _EventTile extends StatelessWidget {
                       entry.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                      style: ds.typography.labelLarge.copyWith(
                         color: ds.colors.onSurface,
                       ),
                     ),
@@ -245,8 +252,7 @@ class _EventTile extends StatelessWidget {
                       entry.codeName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11,
+                      style: ds.typography.labelSmall.copyWith(
                         fontFamily: 'monospace',
                         color: ds.colors.onSurfaceVariant,
                       ),
@@ -289,9 +295,30 @@ class _EventInfoDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final ds = TrTheme.of(context);
     return AlertDialog(
-      titlePadding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
-      contentPadding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-      actionsPadding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+      backgroundColor: ds.colors.surface,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: ds.borderRadius.lg,
+        side: BorderSide(color: ds.colors.outline, width: ds.borderWidth),
+      ),
+      titlePadding: EdgeInsets.fromLTRB(
+        ds.spacing.md,
+        ds.spacing.md,
+        ds.spacing.md,
+        ds.spacing.xs,
+      ),
+      contentPadding: EdgeInsets.fromLTRB(
+        ds.spacing.md,
+        0,
+        ds.spacing.md,
+        ds.spacing.xs,
+      ),
+      actionsPadding: EdgeInsets.fromLTRB(
+        ds.spacing.sm,
+        0,
+        ds.spacing.sm,
+        ds.spacing.sm,
+      ),
       title: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -311,9 +338,7 @@ class _EventInfoDialog extends StatelessWidget {
               children: [
                 Text(
                   entry.label,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
+                  style: ds.typography.titleMedium.copyWith(
                     color: ds.colors.onSurface,
                   ),
                 ),
@@ -341,9 +366,7 @@ class _EventInfoDialog extends StatelessWidget {
                 title: 'O que faz no projeto',
                 child: Text(
                   entry.whatItDoes,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    height: 1.4,
+                  style: ds.typography.bodyMedium.copyWith(
                     color: ds.colors.onSurface,
                   ),
                 ),
@@ -352,9 +375,7 @@ class _EventInfoDialog extends StatelessWidget {
                 title: 'Como usar',
                 child: Text(
                   entry.howToUse,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    height: 1.4,
+                  style: ds.typography.bodyMedium.copyWith(
                     color: ds.colors.onSurface,
                   ),
                 ),
@@ -372,18 +393,19 @@ class _EventInfoDialog extends StatelessWidget {
         ),
       ),
       actions: [
-        TextButton(
+        TrButton(
+          label: 'Fechar',
+          variant: TrButtonVariant.ghost,
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Fechar'),
         ),
-        FilledButton.icon(
+        TrButton(
+          label: 'Executar',
+          prefix: const TrIcon(TrIcons.play),
+          variant: TrButtonVariant.primary,
           onPressed: () {
             Navigator.of(context).pop();
             onRun();
           },
-          style: FilledButton.styleFrom(backgroundColor: color),
-          icon: const Icon(Icons.play_arrow_rounded, size: 16),
-          label: const Text('Executar'),
         ),
       ],
     );

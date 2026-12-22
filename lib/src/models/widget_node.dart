@@ -23,11 +23,24 @@ class WidgetNode {
   final List<WidgetNode> children;
   final String? parentId;
 
+  bool? _acceptsChildrenCache;
+
   /// Indicates whether this node can accept child drops.
   bool get canAcceptChildren {
+    final cached = _acceptsChildrenCache;
+    if (cached != null) return cached;
     final definition = Schemas.manager.getDefinition(type);
-    if (definition == null) return false;
+    if (definition == null) {
+      _acceptsChildrenCache = false;
+      return false;
+    }
+    _acceptsChildrenCache = definition.acceptsChildren;
     return definition.acceptsChildren;
+  }
+
+  /// Invalida cache de [canAcceptChildren] (ex.: após registrar novos tipos).
+  void invalidateAcceptsChildrenCache() {
+    _acceptsChildrenCache = null;
   }
 
   WidgetNode copyWith({

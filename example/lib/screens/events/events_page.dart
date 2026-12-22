@@ -6,7 +6,8 @@ import 'package:trama_ui/trama_ui.dart';
 
 import '../../components/device_frame.dart';
 import '../../theme/app_tokens.dart';
-import '../../theme/editorial_papel_theme.dart';
+import '../../theme/editorial_store_palette.dart';
+import '../../theme/editorial_tab_bar.dart';
 import 'ecommerce_cart.dart';
 import 'ecommerce_layout.dart';
 import 'event_catalog.dart';
@@ -366,6 +367,7 @@ class _EventsPageState extends State<EventsPage> {
   /// para os três painéis.
   Widget _buildMenusTabs() {
     final ds = TrTheme.of(context);
+    final tabBarHeight = 40.0 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
     return Material(
       color: ds.colors.surface,
       child: DefaultTabController(
@@ -374,28 +376,15 @@ class _EventsPageState extends State<EventsPage> {
           children: [
             ColoredBox(
               color: ds.colors.surface,
-              child: TabBar(
-                indicatorColor: EditorialPapelTheme.magentaAcessivel,
-                indicatorWeight: 3,
-                labelColor: ds.colors.onSurface,
-                unselectedLabelColor: ds.colors.onSurfaceVariant,
-                labelStyle: ds.typography.labelLarge,
-                overlayColor: WidgetStateProperty.resolveWith((states) {
-                  if (states.contains(WidgetState.selected)) {
-                    return ds.colors.primaryContainer.withValues(alpha: 0.35);
-                  }
-                  return null;
-                }),
-                tabs: const [
-                  Tab(
-                    icon: Icon(Icons.apps_outlined, size: 16),
-                    text: 'Catálogo',
-                  ),
-                  Tab(
-                    icon: Icon(Icons.receipt_long_outlined, size: 16),
-                    text: 'Log',
-                  ),
-                ],
+              child: SizedBox(
+                height: tabBarHeight,
+                child: EditorialTabBar.build(
+                  ds: ds,
+                  tabs: const [
+                    Tab(text: 'Catálogo'),
+                    Tab(text: 'Log'),
+                  ],
+                ),
               ),
             ),
             Expanded(
@@ -419,9 +408,7 @@ class _EventsPageState extends State<EventsPage> {
   Widget _buildDevice(WidgetNode rootNode, {bool fillWidth = false}) {
     return DeviceFrame(
       fillWidth: fillWidth,
-      // A loja do device é um storefront claro (paleta própria); o chrome do
-      // app é que segue o tema claro/escuro.
-      backgroundColor: const Color(0xFFF7F7FB),
+      backgroundColor: TrTheme.of(context).colors.background,
       bottomNavigationBar: _CartBar(cart: _cart, onCheckout: _checkout),
       child: ListenableBuilder(
         listenable: _overrides,
@@ -455,11 +442,19 @@ class _CartBar extends StatelessWidget {
       listenable: cart,
       builder: (context, _) {
         final empty = cart.isEmpty;
+        final store = context.storePalette;
         return Container(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+          padding: EdgeInsets.fromLTRB(
+            store.ds.spacing.sm,
+            store.ds.spacing.xs,
+            store.ds.spacing.sm,
+            store.ds.spacing.sm,
+          ),
           decoration: BoxDecoration(
-            color: ds.colors.surface,
-            border: Border(top: BorderSide(color: ds.colors.outlineVariant)),
+            color: store.surface,
+            border: Border(
+              top: BorderSide(color: store.line, width: store.borderWidth),
+            ),
           ),
           child: Row(
             children: [
@@ -470,13 +465,17 @@ class _CartBar extends StatelessWidget {
                     width: 34,
                     height: 34,
                     decoration: BoxDecoration(
-                      color: ds.colors.primaryContainer,
+                      color: store.highlight,
                       shape: BoxShape.circle,
+                      border: Border.all(
+                        color: store.ink,
+                        width: store.borderWidth,
+                      ),
                     ),
                     child: Icon(
                       Icons.shopping_bag_outlined,
                       size: 18,
-                      color: ds.colors.onPrimaryContainer,
+                      color: store.onHighlight,
                     ),
                   ),
                   if (!empty)
@@ -488,15 +487,13 @@ class _CartBar extends StatelessWidget {
                         padding: const EdgeInsets.all(3),
                         constraints: const BoxConstraints(minWidth: 15),
                         decoration: BoxDecoration(
-                          color: ds.colors.error,
+                          color: store.danger,
                           shape: BoxShape.circle,
                         ),
                         child: Text(
                           '${cart.count}',
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
+                          style: store.ds.typography.labelSmall.copyWith(
                             color: ds.colors.onError,
                           ),
                         ),
@@ -514,9 +511,8 @@ class _CartBar extends StatelessWidget {
                       empty ? 'Carrinho vazio' : '${cart.count} item(ns)',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: ds.colors.onSurfaceVariant,
+                      style: store.ds.typography.labelSmall.copyWith(
+                        color: store.muted,
                       ),
                     ),
                     FittedBox(
@@ -525,10 +521,9 @@ class _CartBar extends StatelessWidget {
                       child: Text(
                         formatBrl(cart.total),
                         key: const ValueKey('cart-bar-total'),
-                        style: TextStyle(
-                          fontSize: 13,
+                        style: store.ds.typography.titleSmall.copyWith(
                           fontWeight: FontWeight.w900,
-                          color: ds.colors.onSurface,
+                          color: store.ink,
                         ),
                       ),
                     ),
@@ -541,17 +536,18 @@ class _CartBar extends StatelessWidget {
                 child: FilledButton(
                   onPressed: empty ? null : onCheckout,
                   style: FilledButton.styleFrom(
-                    backgroundColor: ds.colors.primary,
-                    foregroundColor: ds.colors.onPrimary,
+                    backgroundColor: store.primary,
+                    foregroundColor: store.onPrimary,
                     minimumSize: const Size(0, 44),
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: store.radiusMd,
+                      side: BorderSide(
+                        color: store.ink,
+                        width: store.borderWidth,
+                      ),
                     ),
-                    textStyle: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    textStyle: store.ds.typography.labelLarge,
                   ),
                   child: const FittedBox(
                     fit: BoxFit.scaleDown,
