@@ -1,0 +1,24 @@
+# Excluídos da publicação no pub.dev (pacote schema_sdui)
+
+/example/android/
+/example/ios/
+/example/linux/
+/example/macos/
+/example/web/
+/example/windows/
+/example/build/
+/example/.dart_tool/
+
+/.github/
+/docs/
+/example/README.md
+/example/AUDITORIA_LAYOUT_UX_UI.md
+
+/firebase.json
+/.firebaserc
+/.firebase/
+/firebase-debug.log
+
+/build/
+/coverage/
+**/.dart_tool/

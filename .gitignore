@@ -1,0 +1,19 @@
+# Dart / Flutter (pacote + exemplo)
+.dart_tool/
+.packages
+.pub/
+build/
+**/doc/api/
+
+# Firebase CLI
+.firebase/
+firebase-debug.log
+**/firebase-debug.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Coverage
+coverage/
