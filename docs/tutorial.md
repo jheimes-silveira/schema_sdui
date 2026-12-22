@@ -8,7 +8,7 @@
 [![Design System trama_ui](https://img.shields.io/badge/Design%20System-trama__ui-4C1D95)](https://pub.dev/packages/trama_ui)
 [![Licença MIT](https://img.shields.io/badge/Licen%C3%A7a-MIT-yellow)](https://opensource.org/license/MIT)
 
-**[schema_sdui](https://pub.dev/packages/schema_sdui)** é o motor **Server-Driven UI (SDUI)** e **editor visual** para Flutter, publicado no **pub.dev** (versão atual `0.2.0+2`). O pacote expõe o motor em `lib/`; a vitrine interativa fica no app `example/` do repositório e na [live demo](https://schema-sdui-demo.web.app).
+**[schema_sdui](https://pub.dev/packages/schema_sdui)** é o motor **Server-Driven UI (SDUI)** e **editor visual** para Flutter, publicado no **pub.dev** (versão `0.3.0`). O pacote expõe o motor em `lib/`; a vitrine interativa fica no app `example/` do repositório e na [live demo](https://schema-sdui-demo.web.app).
 
 > **Nota de verificação:** GIFs (`demo.gif`, `navegacao.gif`) são **Flutter Web desktop** (viewport **1440×900**, exportados a **720 px** de largura) — não há demonstração mobile nos GIFs. PNGs `*-mobile.png` cobrem o layout estreito separadamente. Regenerar: build web + `capture_docs_media.py` (`tool/README.md`). O `demo.gif` inclui faixa **Demo: schema-sdui-demo.web.app** no frame 1.
 
@@ -121,7 +121,7 @@ Além da vitrine, o pacote expõe (em `lib/schema_sdui.dart`): `SchemaConfig`, `
 
 ## 5. Tecnologias
 
-### Pacote ([`schema_sdui` no pub.dev](https://pub.dev/packages/schema_sdui) — versão `0.2.0+2`)
+### Pacote ([`schema_sdui` no pub.dev](https://pub.dev/packages/schema_sdui) — versão `0.3.0`)
 
 Dependências declaradas no `pubspec.yaml` do pacote:
 
@@ -499,7 +499,7 @@ Os testes em `example/integration_test/` (`e2e_open_demo_test.dart`, `e2e_landin
 | O canvas do editor aparece vazio ao mudar para desktop | Observado nesta rodada: ao redimensionar de `430×932` para `1440×900` o editor reconstruiu o device vazio. Adicione os componentes novamente pela paleta (ou use o `+`). |
 | `flutter test` em `example/` leva mais de 2 minutos | Normal: a suíte inclui o `build_web_release_audit_test.dart`, que roda `flutter build web --release` completo. Para um ciclo rápido, rode um arquivo específico, ex.: `flutter test test/widget/three_screens_test.dart`. |
 | `python tool/generate_product_assets.py` falha com `ModuleNotFoundError: PIL` | Instale o Pillow: `pip install pillow`. Nesta máquina foi usado Python 3.11.9 com Pillow 12.2.0. |
-| `pub get` não resolve `schema_sdui` | Confira a versão mínima (`^0.2.0`), Flutter `>=3.47.0` e Dart `^3.13.0`. Veja a aba **Versions** em [pub.dev/packages/schema_sdui](https://pub.dev/packages/schema_sdui). |
+| `pub get` não resolve `schema_sdui` | Confira a versão mínima (`^0.3.0`), Flutter `>=3.47.0` e Dart `^3.13.0`. Veja a aba **Versions** em [pub.dev/packages/schema_sdui](https://pub.dev/packages/schema_sdui). |
 
 ---
 
@@ -534,4 +534,4 @@ Ideias de evolução (não são promessas nem funcionalidades existentes):
 
 ---
 
-*Tutorial gerado em 19/12/2026 a partir do estado real do repositório `schema_sdui` (pacote `0.2.0+2`, vitrine `1.0.0+1`). Mídias capturadas do app local em `http://localhost:8125`.*
+*Tutorial gerado em 19/12/2026 a partir do estado real do repositório `schema_sdui` (pacote `0.3.0`, vitrine `1.0.0+1`). Mídias capturadas do app local em `http://localhost:8125`.*

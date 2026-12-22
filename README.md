@@ -28,7 +28,7 @@ Vitrine publicada no Firebase (build do `example/`). Três abas: **Editor** (mon
 | `SchemaComponentController` (push, update, ações) | App `example/` e **[live demo](https://schema-sdui-demo.web.app)** |
 | `SchemaActionScope`, eventos, `ActionHandler` opcional | `trama_ui`, Riverpod (só no example) |
 
-Versão **[0.3.0](https://pub.dev/packages/schema_sdui)** (a publicar) · Flutter `>=3.47.0` · Dart `^3.13.0`.
+Versão **[0.3.0](https://pub.dev/packages/schema_sdui/versions/0.3.0)** · Flutter `>=3.47.0` · Dart `^3.13.0`.
 
 ## Instalação
 

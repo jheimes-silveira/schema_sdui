@@ -12,7 +12,7 @@ flutter pub add schema_sdui material_ui
 dependencies:
   flutter:
     sdk: flutter
-  schema_sdui: ^0.2.0
+  schema_sdui: ^0.3.0
   material_ui: ^1.14.0
 ```
 
