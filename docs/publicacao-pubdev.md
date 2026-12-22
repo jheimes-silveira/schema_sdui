@@ -14,7 +14,17 @@ O **schema_sdui** é distribuído em [pub.dev/packages/schema_sdui](https://pub.
 
 ## Escopo publicado
 
-Só o pacote em `lib/`, `test/`, `pubspec.yaml`, `README.md`, `LICENSE`, `CHANGELOG.md`, etc. A pasta `example/` **não** é publicada como pacote separado; continua no Git e alimenta a [live demo](https://schema-sdui-demo.web.app).
+Só o pacote em `lib/`, `test/`, `pubspec.yaml`, `README.md`, `LICENSE`, `CHANGELOG.md`, etc. A pasta `docs/` e parte do `example/` estão em `.pubignore` — **não entram no tarball do pub.dev**.
+
+### Links no `README.md` (pub.dev)
+
+No GitHub, caminhos relativos (`docs/tutorial.md`) funcionam. Na página do **pub.dev**, o leitor só vê o que foi publicado; links relativos para `docs/` ou `example/README.md` **não abrem**. Use URLs absolutas do repositório, por exemplo:
+
+`https://github.com/jheimes-silveira/schema_sdui/blob/main/docs/tutorial.md`
+
+Imagens em `docs/images/` no README da pub: prefira `raw.githubusercontent.com/.../main/docs/images/...`.
+
+A pasta `example/` **não** é publicada como pacote separado; continua no Git e alimenta a [live demo](https://schema-sdui-demo.web.app).
 
 ## Publicar
 

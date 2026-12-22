@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.3.1 - 2026-12-22
+
+- README no pub.dev: links da documentação e GIF da demo apontam para URLs absolutas no GitHub (`docs/` não entra no tarball).
+
 ## 0.3.0 - 2026-12-22
 
 - Motor: roteamento direto de updates/push por tipo/ações por id; `dispatchAction` com completadores por `requestId`; `SchemaActionScope` só na raiz; teste `dispatch_routing_test.dart`.
